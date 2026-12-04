@@ -388,6 +388,45 @@
       </div>
     </section>
 
+    <!-- APURAMENTO DOS GRUPOS -->
+
+    <section class="caixa" id="secaoApuramentoGrupos">
+
+      <h2>🏁 Apuramento da fase de grupos</h2>
+
+      <p>
+        Consulta a classificação e pré-visualiza as equipas
+        que poderão avançar para os quartos de final.
+      </p>
+
+      <div class="info">
+        <strong>Critérios de classificação:</strong>
+        pontos, saldo de golos, golos marcados e golos sofridos.
+        <br><br>
+        Esta consulta é apenas uma pré-visualização.
+        Nenhum grupo será fechado e nenhuma equipa será
+        confirmada como apurada nesta etapa.
+      </div>
+
+      <button
+        type="button"
+        class="btn-azul"
+        id="btnConsultarApuramento"
+        onclick="carregarApuramentoGrupos()"
+      >
+        🔄 Consultar apuramento
+      </button>
+
+      <div id="listaApuramentoGrupos">
+
+        <p class="vazio">
+          Clica em "Consultar apuramento" para carregar os grupos.
+        </p>
+
+      </div>
+
+    </section>
+
     <!-- ATUALIZAR -->
 
     <section class="caixa">
@@ -1186,7 +1225,7 @@ async function guardarMVP(id) {
 
   } catch (error) {
 
-    console.error("Erro inesperado ao guardar MVP:", error);
+    console.error("Erro inesperado ao guardar o MVP:", error);
 
     alert(
       "❌ Ocorreu um erro inesperado ao guardar o MVP:\n\n" +
@@ -1428,6 +1467,297 @@ async function apagarJogo(id) {
   }
 
   await carregarDados();
+
+}
+
+
+// ==========================================
+// PRÉ-VISUALIZAÇÃO DO APURAMENTO DOS GRUPOS
+// ==========================================
+
+async function carregarApuramentoGrupos() {
+
+  const lista = document.getElementById(
+    "listaApuramentoGrupos"
+  );
+
+  const botao = document.getElementById(
+    "btnConsultarApuramento"
+  );
+
+  if (!clienteSupabase) {
+    lista.innerHTML =
+      '<p class="mensagem erro">Supabase não está configurado.</p>';
+    return;
+  }
+
+  botao.disabled = true;
+  botao.textContent = "🔄 A consultar...";
+
+  lista.innerHTML =
+    '<p class="vazio">A consultar classificação e estado dos grupos...</p>';
+
+  try {
+
+    // Consultar equipas
+
+    const {
+      data: equipas,
+      error: erroEquipas
+    } = await clienteSupabase
+      .from("equipas")
+      .select("id, nome, grupo")
+      .order("nome", { ascending: true });
+
+    if (erroEquipas) {
+      throw erroEquipas;
+    }
+
+    // Consultar classificação
+
+    const {
+      data: classificacao,
+      error: erroClassificacao
+    } = await clienteSupabase
+      .from("classificacao")
+      .select(`
+        equipa_id,
+        pontos,
+        pontos_marcados,
+        pontos_sofridos
+      `);
+
+    if (erroClassificacao) {
+      throw erroClassificacao;
+    }
+
+    // Consultar estado do apuramento
+
+    const {
+      data: apuramentos,
+      error: erroApuramentos
+    } = await clienteSupabase
+      .from("apuramento_grupos")
+      .select(`
+        grupo,
+        modo_fechamento,
+        estado,
+        primeiro_apurado_id,
+        segundo_apurado_id
+      `)
+      .order("grupo", { ascending: true });
+
+    if (erroApuramentos) {
+      throw erroApuramentos;
+    }
+
+    // Preparar classificação por equipa
+
+    const mapaClassificacao = new Map();
+
+    (classificacao || []).forEach(item => {
+
+      mapaClassificacao.set(
+        Number(item.equipa_id),
+        {
+          pontos: Number(item.pontos || 0),
+          marcados: Number(item.pontos_marcados || 0),
+          sofridos: Number(item.pontos_sofridos || 0)
+        }
+      );
+
+    });
+
+    const grupos = ["A", "B", "C", "D"];
+
+    lista.innerHTML = "";
+
+    grupos.forEach(grupo => {
+
+      const equipasGrupo = (equipas || [])
+        .filter(equipa =>
+          String(equipa.grupo || "").toUpperCase() === grupo
+        )
+        .map(equipa => {
+
+          const dados = mapaClassificacao.get(
+            Number(equipa.id)
+          ) || {
+            pontos: 0,
+            marcados: 0,
+            sofridos: 0
+          };
+
+          return {
+            id: Number(equipa.id),
+            nome: equipa.nome,
+            grupo: equipa.grupo,
+            pontos: dados.pontos,
+            marcados: dados.marcados,
+            sofridos: dados.sofridos,
+            saldo: dados.marcados - dados.sofridos
+          };
+
+        });
+
+      // Mesmos critérios principais usados no apuramento:
+      // pontos, saldo, golos marcados e golos sofridos.
+
+      equipasGrupo.sort((a, b) => {
+
+        return (
+          b.pontos - a.pontos ||
+          b.saldo - a.saldo ||
+          b.marcados - a.marcados ||
+          a.sofridos - b.sofridos
+        );
+
+      });
+
+      const apuramento = (apuramentos || [])
+        .find(item => item.grupo === grupo);
+
+      const fechado =
+        apuramento &&
+        apuramento.estado === "fechado";
+
+      const cartao = document.createElement("div");
+
+      cartao.className = "jogo";
+
+      let html = `
+        <h3>Grupo ${grupo}</h3>
+
+        <p>
+          Estado:
+          <strong>
+            ${fechado ? "🔒 Fechado" : "🟢 Aberto"}
+          </strong>
+        </p>
+
+        <p>
+          Modo de fechamento:
+          <strong>
+            ${escaparHTML(
+              apuramento
+                ? apuramento.modo_fechamento
+                : "Não configurado"
+            )}
+          </strong>
+        </p>
+
+        <div class="info">
+          <strong>Classificação pré-visualizada</strong>
+        </div>
+      `;
+
+      if (equipasGrupo.length === 0) {
+
+        html += `
+          <p class="vazio">
+            Nenhuma equipa encontrada neste grupo.
+          </p>
+        `;
+
+      } else {
+
+        equipasGrupo.forEach((equipa, indice) => {
+
+          const posicao = indice + 1;
+
+          const destaque = posicao <= 2
+            ? "🟦"
+            : "▫️";
+
+          html += `
+            <div class="equipa">
+
+              <strong>
+                ${destaque}
+                ${posicao}º —
+                ${escaparHTML(equipa.nome)}
+              </strong>
+
+              <div class="info">
+                Pontos: ${equipa.pontos}
+                <br>
+                Saldo de golos: ${equipa.saldo}
+                <br>
+                Golos marcados: ${equipa.marcados}
+                <br>
+                Golos sofridos: ${equipa.sofridos}
+              </div>
+
+            </div>
+          `;
+
+        });
+
+      }
+
+      if (fechado) {
+
+        const primeiro = (equipas || []).find(
+          equipa =>
+            Number(equipa.id) ===
+            Number(apuramento.primeiro_apurado_id)
+        );
+
+        const segundo = (equipas || []).find(
+          equipa =>
+            Number(equipa.id) ===
+            Number(apuramento.segundo_apurado_id)
+        );
+
+        html += `
+          <div class="info">
+            <strong>Apurados confirmados:</strong>
+            <br>
+            1º: ${escaparHTML(primeiro?.nome || "Não encontrado")}
+            <br>
+            2º: ${escaparHTML(segundo?.nome || "Não encontrado")}
+          </div>
+        `;
+
+      } else {
+
+        html += `
+          <div class="info">
+            <strong>Pré-visualização:</strong>
+            os dois primeiros aparecem destacados.
+            <br>
+            Ainda não estão confirmados como apurados.
+          </div>
+        `;
+
+      }
+
+      cartao.innerHTML = html;
+
+      lista.appendChild(cartao);
+
+    });
+
+  } catch (error) {
+
+    console.error(
+      "Erro ao consultar apuramento:",
+      error
+    );
+
+    lista.innerHTML = `
+      <div class="mensagem erro">
+        Erro ao consultar o apuramento:
+        ${escaparHTML(error.message)}
+      </div>
+    `;
+
+  } finally {
+
+    botao.disabled = false;
+    botao.textContent = "🔄 Consultar apuramento";
+
+  }
 
 }
 
