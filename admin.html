@@ -1,390 +1,95 @@
+
 <!DOCTYPE html>
 <html lang="pt">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>Painel Administrativo | Interclasse 2026</title>
+  <title>Painel Administrativo | Interclasse 2026/2027</title>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
 
   <style>
     :root {
-      --fundo: #f1f5f9;
-      --cartao: #ffffff;
-      --primaria: #0f172a;
-      --azul: #2563eb;
-      --verde: #15803d;
-      --vermelho: #dc2626;
-      --texto: #1e293b;
-      --secundario: #64748b;
-      --borda: #e2e8f0;
-      --raio: 16px;
-      --sombra: 0 5px 20px rgba(15, 23, 42, .06);
+      --fundo:#f1f5f9; --cartao:#fff; --primaria:#0f172a;
+      --azul:#2563eb; --verde:#15803d; --vermelho:#dc2626;
+      --texto:#1e293b; --secundario:#64748b; --borda:#e2e8f0;
+      --raio:16px; --sombra:0 5px 20px rgba(15,23,42,.06);
     }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--fundo);color:var(--texto);font-family:Arial,sans-serif;line-height:1.5}
+    header{background:linear-gradient(135deg,#0f172a,#172554);color:#fff;padding:25px 18px;border-bottom:4px solid var(--azul)}
+    .cabecalho,.container{width:min(94%,1100px);margin:auto}
+    header h1{margin:0;font-size:clamp(24px,5vw,34px)}
+    header p{margin:8px 0 0;color:#cbd5e1}
+    .container{margin:22px auto}
+    .caixa{background:var(--cartao);padding:22px;margin-bottom:18px;border:1px solid var(--borda);border-radius:var(--raio);box-shadow:var(--sombra)}
+    .caixa h2{margin:0 0 14px;color:var(--primaria);font-size:21px}
+    .subtitulo{color:var(--secundario);margin-top:-7px;margin-bottom:16px}
+    input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:var(--texto);font-size:15px}
+    input:focus,select:focus{outline:2px solid #bfdbfe;border-color:var(--azul)}
+    label{display:block;margin-top:11px;font-weight:700;font-size:14px}
+    button{border:0;border-radius:10px;padding:11px 15px;margin:5px 3px;cursor:pointer;color:#fff;font-weight:700;font-size:14px}
+    button:hover{opacity:.9}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    .btn-principal{background:var(--primaria)}.btn-verde{background:var(--verde)}
+    .btn-vermelho{background:var(--vermelho)}.btn-azul{background:var(--azul)}
+    .mensagem{padding:13px 15px;margin-bottom:18px;border-radius:12px;text-align:center;font-weight:700;background:#e2e8f0;overflow-wrap:anywhere}
+    .sucesso{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
+    .erro{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+    .info{padding:13px;margin-top:12px;background:#f1f5f9;border-radius:10px;font-size:14px;color:#334155}
+    .linha{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+    .jogo{padding:18px;margin:13px 0;border:1px solid var(--borda);border-radius:14px;background:#f8fafc}
+    .jogo strong{font-size:17px}
+    .resultado{display:flex;align-items:center;gap:10px;margin:12px 0}
+    .resultado input{width:80px;text-align:center;font-size:21px;font-weight:700}
+    .vazio{text-align:center;color:var(--secundario);padding:20px 10px}
+    .titulo-fase{background:#e2e8f0;padding:11px 14px;border-radius:10px;margin:22px 0 12px;color:var(--primaria)}
+    .estado{display:inline-block;padding:5px 10px;border-radius:20px;background:#e2e8f0;color:#334155;font-size:12px;margin-top:8px;font-weight:700}
+    #areaLogin{max-width:450px;margin:30px auto}
+    #areaLogin[hidden],#painelAdmin[hidden]{display:none!important}
+    #painelAdmin{display:block}
+    #utilizadorAdmin{overflow-wrap:anywhere;color:var(--secundario)}
+    #btnSair{background:var(--vermelho)}
+    .equipa{padding:15px 0;border-bottom:1px solid var(--borda)}
+    .equipa:last-child{border-bottom:0}
+    .badge{display:inline-block;padding:6px 10px;border-radius:30px;font-size:12px;font-weight:700}
+    .badge-aberto{background:#dcfce7;color:#166534}
+    .badge-fechado{background:#dbeafe;color:#1d4ed8}
+    .badge-alerta{background:#fef3c7;color:#92400e}
+    .classificacao-equipa{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--borda)}
+    .posicao{min-width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:#e2e8f0;font-weight:800}
+    .posicao-apurada{background:#dbeafe;color:#1d4ed8}
+    .equipa-dados{flex:1;min-width:0}
+    .equipa-dados strong{display:block;overflow-wrap:anywhere}
+    .estatisticas{font-size:13px;color:#64748b;margin-top:4px}
+    .rodape{text-align:center;color:#94a3b8;font-size:12px;padding:20px}
 
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      background: var(--fundo);
-      color: var(--texto);
-      font-family: Arial, sans-serif;
-      line-height: 1.5;
-    }
-
-    header {
-      background:
-        linear-gradient(135deg, #0f172a, #172554);
-      color: white;
-      padding: 30px 18px;
-      border-bottom: 4px solid #2563eb;
-    }
-
-    .cabecalho {
-      max-width: 1100px;
-      margin: auto;
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: clamp(24px, 5vw, 34px);
-      letter-spacing: -.5px;
-    }
-
-    header p {
-      margin: 8px 0 0;
-      color: #cbd5e1;
-    }
-
-    .container {
-      width: min(94%, 1100px);
-      margin: 25px auto;
-    }
-
-    .caixa {
-      background: var(--cartao);
-      padding: 24px;
-      margin-bottom: 22px;
-      border: 1px solid var(--borda);
-      border-radius: var(--raio);
-      box-shadow: var(--sombra);
-    }
-
-    .caixa h2 {
-      margin: 0 0 16px;
-      color: var(--primaria);
-      font-size: 22px;
-    }
-
-    .subtitulo {
-      color: var(--secundario);
-      margin-top: -8px;
-      margin-bottom: 18px;
-    }
-
-    input,
-    select {
-      width: 100%;
-      padding: 13px 14px;
-      margin: 7px 0;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      background: white;
-      color: var(--texto);
-      font-size: 15px;
-      outline: none;
-      transition: border .2s, box-shadow .2s;
-    }
-
-    input:focus,
-    select:focus {
-      border-color: var(--azul);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
-    }
-
-    label {
-      display: block;
-      margin-top: 12px;
-      font-weight: 700;
-      font-size: 14px;
-    }
-
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 12px 16px;
-      margin: 6px 3px;
-      cursor: pointer;
-      color: white;
-      font-weight: 700;
-      font-size: 14px;
-      transition: transform .15s, opacity .15s;
-    }
-
-    button:hover {
-      opacity: .9;
-      transform: translateY(-1px);
-    }
-
-    button:disabled {
-      opacity: .5;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .btn-principal { background: var(--primaria); }
-    .btn-verde { background: var(--verde); }
-    .btn-vermelho { background: var(--vermelho); }
-    .btn-azul { background: var(--azul); }
-
-    .mensagem {
-      padding: 14px 16px;
-      margin-bottom: 22px;
-      border-radius: 12px;
-      text-align: center;
-      font-weight: 700;
-      background: #e2e8f0;
-      overflow-wrap: anywhere;
-    }
-
-    .sucesso {
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #bbf7d0;
-    }
-
-    .erro {
-      background: #fee2e2;
-      color: #991b1b;
-      border: 1px solid #fecaca;
-    }
-
-    .equipa {
-      padding: 17px 0;
-      border-bottom: 1px solid var(--borda);
-    }
-
-    .equipa:last-child {
-      border-bottom: none;
-    }
-
-    .jogo {
-      padding: 20px;
-      margin: 14px 0;
-      border: 1px solid var(--borda);
-      border-radius: 14px;
-      background: #f8fafc;
-    }
-
-    .jogo strong {
-      font-size: 17px;
-    }
-
-    .resultado {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 14px 0;
-    }
-
-    .resultado input {
-      width: 85px;
-      text-align: center;
-      font-size: 22px;
-      font-weight: 700;
-    }
-
-    .vazio {
-      color: var(--secundario);
-      text-align: center;
-      padding: 22px 12px;
-    }
-
-    .linha {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    .info {
-      padding: 14px;
-      margin-top: 12px;
-      background: #f1f5f9;
-      border-radius: 10px;
-      font-size: 14px;
-      color: #334155;
-    }
-
-    .titulo-fase {
-      background: #e2e8f0;
-      padding: 12px 15px;
-      border-radius: 10px;
-      margin: 25px 0 14px;
-      color: var(--primaria);
-      font-size: 17px;
-    }
-
-    .estado {
-      display: inline-block;
-      padding: 5px 10px;
-      border-radius: 20px;
-      background: #e2e8f0;
-      color: #334155;
-      font-size: 12px;
-      margin-top: 8px;
-      font-weight: 700;
-    }
-
-    #areaLogin {
-      max-width: 450px;
-      margin: 35px auto;
-    }
-
-    #areaLogin[hidden],
-    #painelAdmin[hidden] {
-      display: none !important;
-    }
-
-    #painelAdmin {
-      display: block;
-    }
-
-    #areaLogin label {
-      margin-top: 15px;
-    }
-
-    #btnSair {
-      background: var(--vermelho);
-    }
-
-    #utilizadorAdmin {
-      overflow-wrap: anywhere;
-      color: var(--secundario);
-    }
-
-    .apuramento-cabecalho {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .grupo-titulo {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 6px 11px;
-      border-radius: 30px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .badge-aberto {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .badge-fechado {
-      background: #dbeafe;
-      color: #1d4ed8;
-    }
-
-    .badge-alerta {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .classificacao-equipa {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 16px 0;
-      border-bottom: 1px solid var(--borda);
-    }
-
-    .classificacao-equipa:last-child {
-      border-bottom: none;
-    }
-
-    .posicao {
-      min-width: 34px;
-      height: 34px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 9px;
-      background: #e2e8f0;
-      color: #475569;
-      font-weight: 800;
-    }
-
-    .posicao-apurada {
-      background: #dbeafe;
-      color: #1d4ed8;
-    }
-
-    .equipa-dados {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .equipa-dados strong {
-      display: block;
-      overflow-wrap: anywhere;
-    }
-
-    .estatisticas {
-      color: #64748b;
-      font-size: 13px;
-      margin-top: 5px;
-    }
-
-    .rodape {
-      text-align: center;
-      color: #94a3b8;
-      font-size: 12px;
-      padding: 20px;
-    }
-
-    @media (max-width: 600px) {
-      .linha {
-        grid-template-columns: 1fr;
-        gap: 5px;
-      }
-
-      .caixa {
-        padding: 18px;
-      }
-
-      .container {
-        width: 94%;
-        margin-top: 18px;
-      }
-
-      .resultado input {
-        width: 75px;
-      }
-
-      button {
-        max-width: 100%;
-      }
+    .navegacao{display:flex;gap:7px;overflow-x:auto;padding:8px;margin:0 0 18px;background:#fff;border:1px solid var(--borda);border-radius:14px;position:sticky;top:5px;z-index:5}
+    .tab{flex:1;min-width:max-content;background:transparent;color:#475569;border:1px solid transparent;margin:0;padding:12px}
+    .tab.ativa{background:#dbeafe;color:#1d4ed8;border-color:#bfdbfe}
+    .secao-painel{display:none}
+    .secao-painel.ativa{display:block}
+    .resumo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .resumo{background:#f8fafc;border:1px solid var(--borda);border-radius:13px;padding:16px}
+    .resumo strong{display:block;font-size:25px;color:var(--primaria)}
+    .resumo span{font-size:13px;color:var(--secundario)}
+    .grupo-titulo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    .campo-manual{display:none}
+    .campo-manual.ativo{display:block}
+    .botoes-apuramento{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+    @media(max-width:650px){
+      .linha{grid-template-columns:1fr;gap:4px}
+      .caixa{padding:17px}
+      .resultado input{width:70px}
+      .resumo-grid{grid-template-columns:1fr 1fr}
+      .navegacao{top:0;border-radius:0;margin-left:-3.2%;width:106.4%}
+      .tab{padding:10px 12px}
     }
   </style>
 </head>
 
 <body>
-
 <header>
   <div class="cabecalho">
     <h1>🏆 Painel Administrativo</h1>
@@ -393,1122 +98,640 @@
 </header>
 
 <main class="container">
-
-  <div id="mensagem" class="mensagem">
-    🔄 A ligar ao Supabase...
-  </div>
+  <div id="mensagem" class="mensagem">🔄 A ligar ao Supabase...</div>
 
   <section id="areaLogin" class="caixa" hidden>
     <h2>🔐 Acesso administrativo</h2>
     <p class="subtitulo">Entra com a tua conta autorizada do Interclasse.</p>
-
     <form id="formLogin">
       <label for="emailLogin">E-mail</label>
-      <input
-        type="email"
-        id="emailLogin"
-        autocomplete="username"
-        placeholder="E-mail da conta"
-        required
-      >
-
+      <input type="email" id="emailLogin" autocomplete="username" required>
       <label for="senhaLogin">Palavra-passe</label>
-      <input
-        type="password"
-        id="senhaLogin"
-        autocomplete="current-password"
-        placeholder="Palavra-passe"
-        required
-      >
-
-      <button type="submit" class="btn-principal" id="btnEntrar">
-        🔓 Entrar no painel
-      </button>
+      <input type="password" id="senhaLogin" autocomplete="current-password" required>
+      <button type="submit" class="btn-principal" id="btnEntrar">🔓 Entrar no painel</button>
     </form>
   </section>
 
   <div id="painelAdmin" hidden>
-
     <section class="caixa">
-      <h2>👤 Sessão administrativa</h2>
-      <p id="utilizadorAdmin"></p>
-
-      <button
-        id="btnSair"
-        type="button"
-        onclick="terminarSessao()"
-      >
-        🚪 Terminar sessão
-      </button>
-    </section>
-
-    <section class="caixa">
-      <h2>➕ Adicionar equipa</h2>
-      <p class="subtitulo">Regista uma nova equipa na competição.</p>
-
-      <input id="nomeEquipa" type="text" placeholder="Nome da equipa">
-      <input id="grupoEquipa" type="text" placeholder="Grupo (ex.: A)">
-
-      <button class="btn-verde" onclick="adicionarEquipa()">
-        ➕ Adicionar equipa
-      </button>
-    </section>
-
-    <section class="caixa">
-      <h2>👥 Equipas inscritas</h2>
-      <p class="subtitulo">Consulta e administra as equipas registadas.</p>
-
-      <div id="listaEquipas">A carregar...</div>
-    </section>
-
-    <section class="caixa">
-      <h2>⚽ Criar jogo</h2>
-      <p class="subtitulo">Agenda uma partida da competição.</p>
-
-      <label>Fase da competição</label>
-      <select id="faseJogo">
-        <option value="6">Fase de grupos</option>
-      </select>
-
-      <div class="linha">
+      <div class="grupo-titulo">
         <div>
-          <label>Equipa da casa</label>
-          <select id="equipaCasa">
-            <option value="">Selecionar equipa</option>
-          </select>
+          <h2>👤 Sessão administrativa</h2>
+          <p id="utilizadorAdmin"></p>
         </div>
-
-        <div>
-          <label>Equipa visitante</label>
-          <select id="equipaFora">
-            <option value="">Selecionar equipa</option>
-          </select>
-        </div>
+        <button id="btnSair" onclick="terminarSessao()">🚪 Terminar sessão</button>
       </div>
+    </section>
 
-      <div class="linha">
-        <div>
-          <label>Data</label>
-          <input type="date" id="dataJogo">
-        </div>
+    <nav class="navegacao" aria-label="Secções administrativas">
+      <button class="tab ativa" data-tab="inicio">🏠 Visão geral</button>
+      <button class="tab" data-tab="equipas">👥 Equipas</button>
+      <button class="tab" data-tab="jogos">⚽ Jogos</button>
+      <button class="tab" data-tab="apuramento">🏁 Apuramento</button>
+    </nav>
 
-        <div>
-          <label>Hora</label>
-          <input type="time" id="horaJogo">
+    <section class="secao-painel ativa" id="tab-inicio">
+      <div class="caixa">
+        <h2>📊 Resumo do Interclasse</h2>
+        <p class="subtitulo">Estado actual dos dados registados no painel.</p>
+        <div class="resumo-grid">
+          <div class="resumo"><strong id="totalEquipas">—</strong><span>Equipas</span></div>
+          <div class="resumo"><strong id="totalJogos">—</strong><span>Jogos</span></div>
+          <div class="resumo"><strong id="totalTerminados">—</strong><span>Terminados</span></div>
+          <div class="resumo"><strong id="totalGruposFechados">—</strong><span>Grupos fechados</span></div>
         </div>
+        <div class="info">Usa os separadores acima para abrir apenas a área que precisas. O painel público não é alterado por esta reorganização.</div>
+        <button class="btn-principal" onclick="carregarDados()">🔄 Actualizar painel</button>
       </div>
-
-      <input type="text" id="localJogo" placeholder="Local do jogo">
-
-      <button class="btn-azul" onclick="adicionarJogo()">
-        ➕ Criar jogo
-      </button>
     </section>
 
-    <section class="caixa">
-      <h2>📅 Jogos da competição</h2>
-      <p class="subtitulo">Resultados, estado, fase e MVP de cada partida.</p>
-
-      <div id="listaJogos">A carregar...</div>
+    <section class="secao-painel" id="tab-equipas">
+      <div class="caixa">
+        <h2>➕ Adicionar equipa</h2>
+        <p class="subtitulo">Regista uma nova equipa na competição.</p>
+        <input id="nomeEquipa" type="text" placeholder="Nome da equipa">
+        <input id="grupoEquipa" type="text" placeholder="Grupo (ex.: A)">
+        <button class="btn-verde" onclick="adicionarEquipa()">➕ Adicionar equipa</button>
+      </div>
+      <div class="caixa">
+        <h2>👥 Equipas inscritas</h2>
+        <div id="listaEquipas">A carregar...</div>
+      </div>
     </section>
 
-    <section class="caixa" id="secaoApuramentoGrupos">
+    <section class="secao-painel" id="tab-jogos">
+      <div class="caixa">
+        <h2>➕ Criar jogo</h2>
+        <p class="subtitulo">Agenda uma partida da competição.</p>
+        <label>Fase da competição</label>
+        <select id="faseJogo"><option value="6">Fase de grupos</option></select>
+        <div class="linha">
+          <div><label>Equipa da casa</label><select id="equipaCasa"><option value="">Selecionar equipa</option></select></div>
+          <div><label>Equipa visitante</label><select id="equipaFora"><option value="">Selecionar equipa</option></select></div>
+        </div>
+        <div class="linha">
+          <div><label>Data</label><input type="date" id="dataJogo"></div>
+          <div><label>Hora</label><input type="time" id="horaJogo"></div>
+        </div>
+        <input type="text" id="localJogo" placeholder="Local do jogo">
+        <button class="btn-azul" onclick="adicionarJogo()">➕ Criar jogo</button>
+      </div>
+      <div class="caixa">
+        <h2>📅 Jogos e resultados</h2>
+        <p class="subtitulo">Altera fase, resultado, estado e MVP de cada partida.</p>
+        <div id="listaJogos">A carregar...</div>
+      </div>
+    </section>
 
-      <div class="apuramento-cabecalho">
-        <div>
-          <h2>🏁 Apuramento dos grupos</h2>
-          <p class="subtitulo">
-            Consulta a classificação e acompanha as equipas que poderão avançar.
-          </p>
+    <section class="secao-painel" id="tab-apuramento">
+      <div class="caixa" id="secaoApuramentoGrupos">
+        <h2>🏁 Apuramento dos grupos</h2>
+        <p class="subtitulo">Pré-visualiza a classificação e fecha cada grupo manualmente quando estiveres preparado.</p>
+        <div class="info">
+          <strong>Critérios:</strong><br>
+          1. Pontos<br>2. Saldo de golos<br>3. Golos marcados<br>4. Golos sofridos<br><br>
+          <strong>Segurança:</strong> abrir ou actualizar o painel não fecha grupos. O fechamento só acontece quando o administrador confirma e a função do Supabase valida a operação.
+        </div>
+        <button type="button" class="btn-azul" id="btnConsultarApuramento" onclick="carregarApuramentoGrupos()">🔄 Consultar apuramento</button>
+        <div id="listaApuramentoGrupos">
+          <p class="vazio">Clica em "Consultar apuramento" para carregar os grupos.</p>
         </div>
       </div>
-
-      <div class="info">
-        <strong>Critérios de classificação</strong>
-        <br>
-        1. Pontos
-        <br>
-        2. Saldo de golos
-        <br>
-        3. Golos marcados
-        <br>
-        4. Golos sofridos
-        <br><br>
-        <strong>Modo seguro:</strong>
-        esta consulta é apenas uma pré-visualização.
-        Nenhum grupo será fechado e nenhuma equipa será confirmada como apurada.
-      </div>
-
-      <button
-        type="button"
-        class="btn-azul"
-        id="btnConsultarApuramento"
-        onclick="carregarApuramentoGrupos()"
-      >
-        🔄 Consultar apuramento
-      </button>
-
-      <div id="listaApuramentoGrupos">
-        <p class="vazio">
-          Clica em "Consultar apuramento" para carregar a classificação dos grupos.
-        </p>
-      </div>
-
     </section>
-
-    <section class="caixa">
-      <button class="btn-principal" onclick="carregarDados()">
-        🔄 Atualizar dados do painel
-      </button>
-    </section>
-
   </div>
-
 </main>
 
-<footer class="rodape">
-  Interclasse 2026/2027 · Painel de administração
-</footer>
+<footer class="rodape">Interclasse 2026/2027 · Painel de administração</footer>
 
 <script>
-let clienteSupabase = null;
-let equipasCache = [];
-let fasesCache = [];
+let clienteSupabase=null, equipasCache=[], fasesCache=[], jogosCache=[], apuramentosCache=[];
+const IDS_FASES=[6,7,8,9];
+const NOMES_FASES={6:"Fase de grupos",7:"Quartos de final",8:"Semifinais",9:"Final"};
+const GRUPOS=["A","B","C","D"];
 
-const IDS_FASES = [6, 7, 8, 9];
+try{
+  if(typeof SUPABASE_URL==="undefined"||typeof SUPABASE_ANON_KEY==="undefined") throw new Error("Configuração do Supabase não encontrada.");
+  clienteSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+}catch(error){console.error(error);mostrarMensagem("🔴 Erro na configuração: "+error.message,"erro");}
 
-const NOMES_FASES = {
-  6: "Fase de grupos",
-  7: "Quartos de final",
-  8: "Semifinais",
-  9: "Final"
-};
+function mostrarMensagem(texto,tipo=""){
+  const el=document.getElementById("mensagem");el.textContent=texto;el.className="mensagem "+tipo;
+}
+function escaparHTML(texto){
+  if(texto===null||texto===undefined)return "";
+  return String(texto).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+}
+function mudarSeparador(nome){
+  document.querySelectorAll(".tab").forEach(btn=>btn.classList.toggle("ativa",btn.dataset.tab===nome));
+  document.querySelectorAll(".secao-painel").forEach(sec=>sec.classList.toggle("ativa",sec.id==="tab-"+nome));
+  if(nome==="apuramento")carregarApuramentoGrupos();
+}
+document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>mudarSeparador(btn.dataset.tab)));
 
-try {
-  if (
-    typeof SUPABASE_URL === "undefined" ||
-    typeof SUPABASE_ANON_KEY === "undefined"
-  ) {
-    throw new Error("Configuração do Supabase não encontrada.");
-  }
-
-  clienteSupabase = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_ANON_KEY
-  );
-} catch (error) {
-  console.error(error);
-  mostrarMensagem("🔴 Erro na configuração: " + error.message, "erro");
+async function carregarFases(){
+  const {data,error}=await clienteSupabase.from("fases").select("id,nome,ordem").in("id",IDS_FASES).order("ordem",{ascending:true});
+  if(error)throw error;
+  const mapa=new Map((data||[]).map(f=>[Number(f.id),f]));
+  const faltantes=IDS_FASES.filter(id=>!mapa.has(id));
+  if(faltantes.length)throw new Error("Fases não encontradas: "+faltantes.join(", "));
+  fasesCache=IDS_FASES.map(id=>mapa.get(id));atualizarSelectFases();
+}
+function atualizarSelectFases(){
+  const select=document.getElementById("faseJogo");select.innerHTML="";
+  fasesCache.forEach(f=>{const o=document.createElement("option");o.value=f.id;o.textContent=f.nome;select.appendChild(o);});
+  select.value="6";
+}
+function obterNomeFase(id){
+  const f=fasesCache.find(item=>Number(item.id)===Number(id));return f?f.nome:NOMES_FASES[id]||"Fase desconhecida";
 }
 
-function mostrarMensagem(texto, tipo = "") {
-  const elemento = document.getElementById("mensagem");
-  elemento.textContent = texto;
-  elemento.className = "mensagem " + tipo;
-}
-
-function escaparHTML(texto) {
-  if (texto === null || texto === undefined) return "";
-
-  return String(texto)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
-
-async function carregarFases() {
-  const { data, error } = await clienteSupabase
-    .from("fases")
-    .select("id, nome, ordem")
-    .in("id", IDS_FASES)
-    .order("ordem", { ascending: true });
-
-  if (error) throw error;
-
-  const mapa = new Map(
-    (data || []).map(fase => [Number(fase.id), fase])
-  );
-
-  const faltantes = IDS_FASES.filter(id => !mapa.has(id));
-
-  if (faltantes.length) {
-    throw new Error("Fases não encontradas: " + faltantes.join(", "));
-  }
-
-  fasesCache = IDS_FASES.map(id => mapa.get(id));
-  atualizarSelectFases();
-}
-
-function atualizarSelectFases() {
-  const select = document.getElementById("faseJogo");
-  select.innerHTML = "";
-
-  fasesCache.forEach(fase => {
-    const option = document.createElement("option");
-    option.value = fase.id;
-    option.textContent = fase.nome;
-    select.appendChild(option);
+async function carregarEquipas(){
+  const {data,error}=await clienteSupabase.from("equipas").select("id,nome,grupo,cor").order("id",{ascending:true});
+  if(error)throw error;
+  equipasCache=data||[];
+  const lista=document.getElementById("listaEquipas");lista.innerHTML="";
+  if(!equipasCache.length)lista.innerHTML='<p class="vazio">Nenhuma equipa registada.</p>';
+  equipasCache.forEach(e=>{
+    const div=document.createElement("div");div.className="equipa";
+    div.innerHTML=`<strong>${escaparHTML(e.nome)}</strong><div class="info">Grupo: ${escaparHTML(e.grupo||"-")}<br>Estado: ${escaparHTML(e.cor||"normal")}</div><button class="btn-vermelho" onclick="apagarEquipa(${Number(e.id)})">🗑️ Apagar equipa</button>`;
+    lista.appendChild(div);
   });
-
-  select.value = "6";
-}
-
-function obterNomeFase(id) {
-  const fase = fasesCache.find(
-    item => Number(item.id) === Number(id)
-  );
-
-  return fase ? fase.nome : NOMES_FASES[id] || "Fase desconhecida";
-}
-
-async function carregarEquipas() {
-  const { data, error } = await clienteSupabase
-    .from("equipas")
-    .select("id, nome, grupo, cor")
-    .order("id", { ascending: true });
-
-  if (error) throw error;
-
-  equipasCache = data || [];
-
-  const lista = document.getElementById("listaEquipas");
-  lista.innerHTML = "";
-
-  if (!equipasCache.length) {
-    lista.innerHTML = '<p class="vazio">Nenhuma equipa registada.</p>';
-  } else {
-    equipasCache.forEach(equipa => {
-      const div = document.createElement("div");
-      div.className = "equipa";
-
-      div.innerHTML = `
-        <strong>${escaparHTML(equipa.nome)}</strong>
-
-        <div class="info">
-          Grupo: ${escaparHTML(equipa.grupo || "-")}
-          <br>
-          Estado: ${escaparHTML(equipa.cor || "normal")}
-        </div>
-
-        <button
-          class="btn-vermelho"
-          onclick="apagarEquipa(${Number(equipa.id)})"
-        >
-          🗑️ Apagar equipa
-        </button>
-      `;
-
-      lista.appendChild(div);
-    });
-  }
-
   atualizarSelectsEquipas();
 }
-
-function atualizarSelectsEquipas() {
-  const casa = document.getElementById("equipaCasa");
-  const fora = document.getElementById("equipaFora");
-
-  casa.innerHTML = '<option value="">Selecionar equipa</option>';
-  fora.innerHTML = '<option value="">Selecionar equipa</option>';
-
-  equipasCache.forEach(equipa => {
-    [casa, fora].forEach(select => {
-      const option = document.createElement("option");
-      option.value = equipa.id;
-      option.textContent = equipa.nome;
-      select.appendChild(option);
-    });
-  });
+function atualizarSelectsEquipas(){
+  const casa=document.getElementById("equipaCasa"),fora=document.getElementById("equipaFora");
+  casa.innerHTML='<option value="">Selecionar equipa</option>';fora.innerHTML='<option value="">Selecionar equipa</option>';
+  equipasCache.forEach(e=>[casa,fora].forEach(s=>{const o=document.createElement("option");o.value=e.id;o.textContent=e.nome;s.appendChild(o);}));
 }
-
-async function adicionarEquipa() {
-  const nome = document.getElementById("nomeEquipa").value.trim();
-  const grupo = document.getElementById("grupoEquipa").value.trim().toUpperCase();
-
-  if (!nome) {
-    alert("Coloca o nome da equipa.");
-    return;
-  }
-
-  const { error } = await clienteSupabase
-    .from("equipas")
-    .insert({
-      nome,
-      grupo: grupo || null,
-      cor: "normal"
-    });
-
-  if (error) {
-    alert("Erro ao adicionar equipa:\n\n" + error.message);
-    return;
-  }
-
-  document.getElementById("nomeEquipa").value = "";
-  document.getElementById("grupoEquipa").value = "";
-
-  alert("✅ Equipa adicionada!");
-  await carregarEquipas();
+async function adicionarEquipa(){
+  const nome=document.getElementById("nomeEquipa").value.trim();
+  const grupo=document.getElementById("grupoEquipa").value.trim().toUpperCase();
+  if(!nome)return alert("Coloca o nome da equipa.");
+  if(grupo&&!GRUPOS.includes(grupo))return alert("O grupo deve ser A, B, C ou D.");
+  const {error}=await clienteSupabase.from("equipas").insert({nome,grupo:grupo||null,cor:"normal"});
+  if(error)return alert("Erro ao adicionar equipa:\n\n"+error.message);
+  document.getElementById("nomeEquipa").value="";document.getElementById("grupoEquipa").value="";
+  alert("✅ Equipa adicionada!");await carregarDados();
 }
-
-async function apagarEquipa(id) {
-  if (!confirm(
-    "Tens a certeza que queres apagar esta equipa?\n\n" +
-    "Esta ação pode afetar jogos e classificação."
-  )) return;
-
-  const { error } = await clienteSupabase
-    .from("equipas")
-    .delete()
-    .eq("id", id);
-
-  if (error) {
-    alert("Erro ao apagar equipa:\n\n" + error.message);
-    return;
-  }
-
-  const resultado = await recalcularClassificacao();
-
-  if (!resultado.ok) {
-    alert("Equipa apagada, mas a classificação não foi atualizada:\n\n" + resultado.error);
-  } else {
-    alert("✅ Equipa apagada!");
-  }
-
+async function apagarEquipa(id){
+  if(!confirm("Tens a certeza que queres apagar esta equipa? Esta acção pode afectar jogos e classificação."))return;
+  const {error}=await clienteSupabase.from("equipas").delete().eq("id",id);
+  if(error)return alert("Erro ao apagar equipa:\n\n"+error.message);
+  const r=await recalcularClassificacao();
+  alert(r.ok?"✅ Equipa apagada!": "Equipa apagada, mas classificação não actualizada:\n"+r.error);
   await carregarDados();
 }
 
-async function adicionarJogo() {
-  const faseId = Number(document.getElementById("faseJogo").value);
-  const equipaCasa = document.getElementById("equipaCasa").value;
-  const equipaFora = document.getElementById("equipaFora").value;
-  const dataJogo = document.getElementById("dataJogo").value;
-  const horaJogo = document.getElementById("horaJogo").value;
-  const localJogo = document.getElementById("localJogo").value.trim();
-
-  if (!IDS_FASES.includes(faseId)) {
-    alert("Seleciona uma fase válida.");
-    return;
+async function adicionarJogo(){
+  const faseId=Number(document.getElementById("faseJogo").value);
+  const casa=document.getElementById("equipaCasa").value,fora=document.getElementById("equipaFora").value;
+  const dataJogo=document.getElementById("dataJogo").value,hora=document.getElementById("horaJogo").value,local=document.getElementById("localJogo").value.trim();
+  if(!IDS_FASES.includes(faseId))return alert("Selecciona uma fase válida.");
+  if(!casa||!fora)return alert("Selecciona as duas equipas.");
+  if(casa===fora)return alert("As equipas não podem ser iguais.");
+  if(faseId===6){
+    const ec=equipasCache.find(e=>Number(e.id)===Number(casa)),ef=equipasCache.find(e=>Number(e.id)===Number(fora));
+    if(!ec||!ef||String(ec.grupo||"").toUpperCase()!==String(ef.grupo||"").toUpperCase())return alert("Na fase de grupos, as equipas têm de pertencer ao mesmo grupo.");
   }
-
-  if (!equipaCasa || !equipaFora) {
-    alert("Seleciona as duas equipas.");
-    return;
-  }
-
-  if (equipaCasa === equipaFora) {
-    alert("As equipas não podem ser iguais.");
-    return;
-  }
-
-  const { error } = await clienteSupabase
-    .from("jogos")
-    .insert({
-      equipa_casa_id: Number(equipaCasa),
-      equipa_fora_id: Number(equipaFora),
-      fase_id: faseId,
-      data_jogo: dataJogo || null,
-      hora_jogo: horaJogo || null,
-      local: localJogo || null,
-      pontos_casa: 0,
-      pontos_fora: 0,
-      estado: "agendado"
-    });
-
-  if (error) {
-    alert("Erro ao criar jogo:\n\n" + error.message);
-    return;
-  }
-
-  alert("✅ Jogo criado!\nFase: " + obterNomeFase(faseId));
-
-  document.getElementById("equipaCasa").value = "";
-  document.getElementById("equipaFora").value = "";
-  document.getElementById("dataJogo").value = "";
-  document.getElementById("horaJogo").value = "";
-  document.getElementById("localJogo").value = "";
-  document.getElementById("faseJogo").value = "6";
-
-  await carregarJogos();
+  const {error}=await clienteSupabase.from("jogos").insert({
+    equipa_casa_id:Number(casa),equipa_fora_id:Number(fora),fase_id:faseId,
+    data_jogo:dataJogo||null,hora_jogo:hora||null,local:local||null,
+    pontos_casa:0,pontos_fora:0,estado:"agendado"
+  });
+  if(error)return alert("Erro ao criar jogo:\n\n"+error.message);
+  alert("✅ Jogo criado!\nFase: "+obterNomeFase(faseId));
+  ["equipaCasa","equipaFora","dataJogo","horaJogo","localJogo"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("faseJogo").value="6";await carregarDados();
 }
 
-async function carregarJogos() {
-  const lista = document.getElementById("listaJogos");
-
-  const { data, error } = await clienteSupabase
-    .from("jogos")
-    .select(`
-      id, fase_id, data_jogo, hora_jogo, local,
-      pontos_casa, pontos_fora, estado,
-      equipa_casa_id, equipa_fora_id, mvp_nome
-    `)
-    .order("data_jogo", { ascending: true })
-    .order("hora_jogo", { ascending: true });
-
-  if (error) throw error;
-
-  lista.innerHTML = "";
-
-  if (!data || !data.length) {
-    lista.innerHTML = '<p class="vazio">Nenhum jogo registado.</p>';
-    return;
-  }
-
-  const mapaEquipas = {};
-
-  equipasCache.forEach(equipa => {
-    mapaEquipas[equipa.id] = equipa.nome;
+async function carregarJogos(){
+  const {data,error}=await clienteSupabase.from("jogos").select("id,fase_id,data_jogo,hora_jogo,local,pontos_casa,pontos_fora,estado,equipa_casa_id,equipa_fora_id,mvp_nome").order("data_jogo",{ascending:true}).order("hora_jogo",{ascending:true});
+  if(error)throw error;jogosCache=data||[];
+  const lista=document.getElementById("listaJogos");lista.innerHTML="";
+  if(!jogosCache.length){lista.innerHTML='<p class="vazio">Nenhum jogo registado.</p>';atualizarResumo();return;}
+  const mapa={};equipasCache.forEach(e=>mapa[e.id]=e.nome);
+  IDS_FASES.forEach(fase=>{
+    const js=jogosCache.filter(j=>Number(j.fase_id)===fase);
+    const h=document.createElement("h3");h.className="titulo-fase";h.textContent=obterNomeFase(fase)+" · "+js.length+" jogos";lista.appendChild(h);
+    if(!js.length){const p=document.createElement("p");p.className="vazio";p.textContent="Nenhum jogo nesta fase.";lista.appendChild(p);}
+    js.forEach(j=>criarCartaoJogo(j,mapa,lista));
   });
-
-  IDS_FASES.forEach(faseId => {
-    const jogosFase = data.filter(
-      jogo => Number(jogo.fase_id) === faseId
-    );
-
-    const titulo = document.createElement("h3");
-    titulo.className = "titulo-fase";
-    titulo.textContent = obterNomeFase(faseId) + " · " + jogosFase.length + " jogos";
-    lista.appendChild(titulo);
-
-    if (!jogosFase.length) {
-      const vazio = document.createElement("p");
-      vazio.className = "vazio";
-      vazio.textContent = "Nenhum jogo nesta fase.";
-      lista.appendChild(vazio);
-      return;
-    }
-
-    jogosFase.forEach(jogo => {
-      criarCartaoJogo(jogo, mapaEquipas, lista);
-    });
-  });
-
-  const jogosSemFase = data.filter(
-    jogo => !IDS_FASES.includes(Number(jogo.fase_id))
-  );
-
-  if (jogosSemFase.length) {
-    const titulo = document.createElement("h3");
-    titulo.className = "titulo-fase";
-    titulo.textContent = "⚠️ Jogos sem fase válida";
-    lista.appendChild(titulo);
-
-    jogosSemFase.forEach(jogo => {
-      criarCartaoJogo(jogo, mapaEquipas, lista);
-    });
-  }
+  jogosCache.filter(j=>!IDS_FASES.includes(Number(j.fase_id))).forEach(j=>criarCartaoJogo(j,mapa,lista));
+  atualizarResumo();
 }
-
-function criarCartaoJogo(jogo, mapaEquipas, lista) {
-  const nomeCasa = mapaEquipas[jogo.equipa_casa_id] || "Equipa";
-  const nomeFora = mapaEquipas[jogo.equipa_fora_id] || "Equipa";
-  const faseId = Number(jogo.fase_id);
-
-  const div = document.createElement("div");
-  div.className = "jogo";
-
-  const opcoesFase = fasesCache.map(fase => `
-    <option
-      value="${fase.id}"
-      ${faseId === Number(fase.id) ? "selected" : ""}
-    >${escaparHTML(fase.nome)}</option>
-  `).join("");
-
-  const opcaoSemFase = !IDS_FASES.includes(faseId)
-    ? '<option value="" selected>Selecionar fase</option>'
-    : "";
-
-  div.innerHTML = `
-    <strong>${escaparHTML(nomeCasa)} × ${escaparHTML(nomeFora)}</strong>
-
-    <br>
-
-    <span class="estado">${escaparHTML(jogo.estado || "Sem estado")}</span>
-
-    <div class="info">
-      📅 Data: ${escaparHTML(jogo.data_jogo || "-")}
-      <br>
-      🕐 Hora: ${escaparHTML(jogo.hora_jogo ? jogo.hora_jogo.substring(0, 5) : "-")}
-      <br>
-      📍 Local: ${escaparHTML(jogo.local || "-")}
-    </div>
-
-    <label>Fase do jogo</label>
-    <select id="fase-${jogo.id}">
-      ${opcaoSemFase}
-      ${opcoesFase}
+function criarCartaoJogo(j,mapa,lista){
+  const nc=mapa[j.equipa_casa_id]||"Equipa",nf=mapa[j.equipa_fora_id]||"Equipa",fase=Number(j.fase_id);
+  const div=document.createElement("div");div.className="jogo";
+  const opts=fasesCache.map(f=>`<option value="${f.id}" ${fase===Number(f.id)?"selected":""}>${escaparHTML(f.nome)}</option>`).join("");
+  div.innerHTML=`
+    <strong>${escaparHTML(nc)} × ${escaparHTML(nf)}</strong><br>
+    <span class="estado">${escaparHTML(j.estado||"Sem estado")}</span>
+    <div class="info">📅 ${escaparHTML(j.data_jogo||"-")}<br>🕐 ${escaparHTML(j.hora_jogo?j.hora_jogo.substring(0,5):"-")}<br>📍 ${escaparHTML(j.local||"-")}</div>
+    <label>Fase</label><select id="fase-${j.id}">${!IDS_FASES.includes(fase)?'<option value="" selected>Seleccionar fase</option>':""}${opts}</select>
+    <div class="resultado"><input type="number" min="0" step="1" id="casa-${j.id}" value="${j.pontos_casa??0}"><strong>×</strong><input type="number" min="0" step="1" id="fora-${j.id}" value="${j.pontos_fora??0}"></div>
+    <label>Estado</label><select id="estado-${j.id}">
+      <option value="agendado" ${j.estado==="agendado"?"selected":""}>Agendado</option>
+      <option value="em_andamento" ${j.estado==="em_andamento"?"selected":""}>Em andamento</option>
+      <option value="terminado" ${j.estado==="terminado"?"selected":""}>Terminado</option>
     </select>
-
-    <div class="resultado">
-      <input type="number" min="0" step="1" id="casa-${jogo.id}" value="${jogo.pontos_casa ?? 0}">
-      <strong>×</strong>
-      <input type="number" min="0" step="1" id="fora-${jogo.id}" value="${jogo.pontos_fora ?? 0}">
-    </div>
-
-    <label>Estado do jogo</label>
-    <select id="estado-${jogo.id}">
-      <option value="agendado" ${jogo.estado === "agendado" ? "selected" : ""}>Agendado</option>
-      <option value="em_andamento" ${jogo.estado === "em_andamento" ? "selected" : ""}>Em andamento</option>
-      <option value="terminado" ${jogo.estado === "terminado" ? "selected" : ""}>Terminado</option>
-    </select>
-
-    <label for="mvp-${jogo.id}">🏅 MVP do jogo (opcional)</label>
-    <input
-      type="text"
-      id="mvp-${jogo.id}"
-      maxlength="100"
-      placeholder="Nome do melhor jogador em campo"
-      value="${escaparHTML(jogo.mvp_nome || "")}"
-    >
-
-    <button type="button" class="btn-azul" onclick="guardarMVP(${Number(jogo.id)})">
-      🏅 Guardar MVP
-    </button>
-
-    <button class="btn-verde" onclick="guardarResultado(${Number(jogo.id)})">
-      💾 Guardar alterações
-    </button>
-
-    <button class="btn-vermelho" onclick="apagarJogo(${Number(jogo.id)})">
-      🗑️ Apagar jogo
-    </button>
-  `;
-
+    <label for="mvp-${j.id}">🏅 MVP (opcional)</label>
+    <input id="mvp-${j.id}" maxlength="100" placeholder="Nome do melhor jogador" value="${escaparHTML(j.mvp_nome||"")}">
+    <button class="btn-azul" onclick="guardarMVP(${Number(j.id)})">🏅 Guardar MVP</button>
+    <button class="btn-verde" onclick="guardarResultado(${Number(j.id)})">💾 Guardar alterações</button>
+    <button class="btn-vermelho" onclick="apagarJogo(${Number(j.id)})">🗑️ Apagar jogo</button>`;
   lista.appendChild(div);
 }
-
-async function guardarMVP(id) {
-  const campoMVP = document.getElementById("mvp-" + id);
-
-  if (!campoMVP) {
-    alert("Campo do MVP não encontrado.");
-    return;
-  }
-
-  const mvpNome = campoMVP.value.trim();
-
-  if (mvpNome.length > 100) {
-    alert("O nome do MVP não pode ultrapassar 100 caracteres.");
-    return;
-  }
-
-  try {
-    const { data, error } = await clienteSupabase
-      .from("jogos")
-      .update({ mvp_nome: mvpNome || null })
-      .eq("id", id)
-      .select("id, mvp_nome")
-      .single();
-
-    if (error) {
-      alert("Erro ao guardar MVP:\n\n" + error.message);
-      return;
-    }
-
-    alert(data.mvp_nome
-      ? "🏅 MVP guardado: " + data.mvp_nome
-      : "MVP removido deste jogo."
-    );
-
-    await carregarJogos();
-  } catch (error) {
-    alert("Erro inesperado:\n\n" + error.message);
-  }
+async function guardarMVP(id){
+  const campo=document.getElementById("mvp-"+id);if(!campo)return alert("Campo do MVP não encontrado.");
+  const nome=campo.value.trim();if(nome.length>100)return alert("O nome do MVP não pode ultrapassar 100 caracteres.");
+  const {data,error}=await clienteSupabase.from("jogos").update({mvp_nome:nome||null}).eq("id",id).select("id,mvp_nome").single();
+  if(error)return alert("Erro ao guardar MVP:\n\n"+error.message);
+  alert(data.mvp_nome?"🏅 MVP guardado: "+data.mvp_nome:"MVP removido deste jogo.");await carregarJogos();
 }
-
-async function recalcularClassificacao() {
-  const { error } = await clienteSupabase.rpc("recalcular_classificacao");
-
-  if (error) {
-    console.error(error);
-    return { ok: false, error: error.message };
-  }
-
-  return { ok: true };
+async function recalcularClassificacao(){
+  const {error}=await clienteSupabase.rpc("recalcular_classificacao");
+  if(error){console.error(error);return{ok:false,error:error.message};}
+  return{ok:true};
 }
-
-async function guardarResultado(id) {
-  const campoCasa = document.getElementById("casa-" + id);
-  const campoFora = document.getElementById("fora-" + id);
-  const campoEstado = document.getElementById("estado-" + id);
-  const campoFase = document.getElementById("fase-" + id);
-
-  if (!campoCasa || !campoFora || !campoEstado || !campoFase) {
-    alert("Não foi possível encontrar os campos do jogo.");
-    return;
+async function guardarResultado(id){
+  const c=document.getElementById("casa-"+id),f=document.getElementById("fora-"+id),e=document.getElementById("estado-"+id),fase=document.getElementById("fase-"+id);
+  if(!c||!f||!e||!fase)return alert("Não foi possível encontrar os campos.");
+  if(c.value===""||f.value==="")return alert("Preenche os dois resultados.");
+  const pc=Number(c.value),pf=Number(f.value),estado=e.value,faseId=Number(fase.value);
+  if(!Number.isInteger(pc)||!Number.isInteger(pf)||pc<0||pf<0)return alert("Os resultados devem ser inteiros e não negativos.");
+  if(!IDS_FASES.includes(faseId))return alert("Selecciona uma fase válida.");
+  const jogoAtual=jogosCache.find(j=>Number(j.id)===Number(id));
+  if(faseId===6&&jogoAtual){
+    const ec=equipasCache.find(x=>Number(x.id)===Number(jogoAtual.equipa_casa_id)),ef=equipasCache.find(x=>Number(x.id)===Number(jogoAtual.equipa_fora_id));
+    if(!ec||!ef||String(ec.grupo||"").toUpperCase()!==String(ef.grupo||"").toUpperCase())return alert("A fase de grupos só permite jogos entre equipas do mesmo grupo.");
   }
-
-  if (campoCasa.value === "" || campoFora.value === "") {
-    alert("Preenche os dois resultados.");
-    return;
-  }
-
-  const pontosCasa = Number(campoCasa.value);
-  const pontosFora = Number(campoFora.value);
-  const estado = campoEstado.value;
-  const faseId = Number(campoFase.value);
-
-  if (
-    !Number.isInteger(pontosCasa) ||
-    !Number.isInteger(pontosFora) ||
-    pontosCasa < 0 ||
-    pontosFora < 0
-  ) {
-    alert("Os resultados devem ser números inteiros não negativos.");
-    return;
-  }
-
-  if (!IDS_FASES.includes(faseId)) {
-    alert("Seleciona uma fase válida.");
-    return;
-  }
-
-  const { data, error } = await clienteSupabase
-    .from("jogos")
-    .update({
-      pontos_casa: pontosCasa,
-      pontos_fora: pontosFora,
-      estado,
-      fase_id: faseId
-    })
-    .eq("id", id)
-    .select()
-    .single();
-
-  if (error) {
-    alert("Erro ao guardar alterações:\n\n" + error.message);
-    return;
-  }
-
-  const resultado = await recalcularClassificacao();
-
-  if (!resultado.ok) {
-    alert("Jogo atualizado, mas a classificação não foi recalculada:\n\n" + resultado.error);
-    await carregarDados();
-    return;
-  }
-
-  alert(
-    "✅ Alterações guardadas!\n\n" +
-    nomeEquipaPorId(data.equipa_casa_id) + " " +
-    data.pontos_casa + " × " + data.pontos_fora + " " +
-    nomeEquipaPorId(data.equipa_fora_id) +
-    "\nFase: " + obterNomeFase(data.fase_id) +
-    "\nEstado: " + data.estado +
-    "\n\nClassificação recalculada."
-  );
-
-  await carregarJogos();
+  const {data,error}=await clienteSupabase.from("jogos").update({pontos_casa:pc,pontos_fora:pf,estado,fase_id:faseId}).eq("id",id).select().single();
+  if(error)return alert("Erro ao guardar alterações:\n\n"+error.message);
+  const r=await recalcularClassificacao();
+  if(!r.ok){alert("Jogo actualizado, mas classificação não recalculada:\n"+r.error);await carregarDados();return;}
+  alert("✅ Alterações guardadas!\n"+nomeEquipaPorId(data.equipa_casa_id)+" "+data.pontos_casa+" × "+data.pontos_fora+" "+nomeEquipaPorId(data.equipa_fora_id)+"\nFase: "+obterNomeFase(data.fase_id)+"\nEstado: "+data.estado+"\nClassificação recalculada.");
+  await carregarDados();
 }
-
-function nomeEquipaPorId(id) {
-  const equipa = equipasCache.find(
-    item => Number(item.id) === Number(id)
-  );
-
-  return equipa ? equipa.nome : "Equipa";
-}
-
-async function apagarJogo(id) {
-  if (!confirm(
-    "Tens a certeza que queres apagar este jogo?\n\n" +
-    "A classificação será recalculada."
-  )) return;
-
-  const { error } = await clienteSupabase
-    .from("jogos")
-    .delete()
-    .eq("id", id);
-
-  if (error) {
-    alert("Erro ao apagar jogo:\n\n" + error.message);
-    return;
-  }
-
-  const resultado = await recalcularClassificacao();
-
-  if (!resultado.ok) {
-    alert("Jogo apagado, mas a classificação não foi atualizada:\n\n" + resultado.error);
-  } else {
-    alert("✅ Jogo apagado. Classificação recalculada.");
-  }
-
+function nomeEquipaPorId(id){const e=equipasCache.find(x=>Number(x.id)===Number(id));return e?e.nome:"Equipa";}
+async function apagarJogo(id){
+  if(!confirm("Tens a certeza que queres apagar este jogo? A classificação será recalculada."))return;
+  const {error}=await clienteSupabase.from("jogos").delete().eq("id",id);
+  if(error)return alert("Erro ao apagar jogo:\n\n"+error.message);
+  const r=await recalcularClassificacao();alert(r.ok?"✅ Jogo apagado. Classificação recalculada.":"Jogo apagado, mas classificação não actualizada:\n"+r.error);
   await carregarDados();
 }
 
-// ==========================================
-// APURAMENTO — PRÉ-VISUALIZAÇÃO SEGURA
-// ==========================================
+// =======================================
+// APURAMENTO: PRÉ-VISUALIZAÇÃO E FECHO
+// =======================================
+function estatisticasEquipa(e,classe){
+  return{ id:Number(e.id),nome:e.nome,pontos:classe.pontos,marcados:classe.marcados,sofridos:classe.sofridos,saldo:classe.marcados-classe.sofridos };
+}
+function compararClassificacao(a,b){
+  return b.pontos-a.pontos||b.saldo-a.saldo||b.marcados-a.marcados||a.sofridos-b.sofridos;
+}
+function empateLinhaApuramento(a,b){
+  return !!a&&!!b&&a.pontos===b.pontos&&a.saldo===b.saldo&&a.marcados===b.marcados&&a.sofridos===b.sofridos;
+}
 
-async function carregarApuramentoGrupos() {
-  const lista = document.getElementById("listaApuramentoGrupos");
-  const botao = document.getElementById("btnConsultarApuramento");
+async function carregarApuramentoGrupos(){
+  const lista=document.getElementById("listaApuramentoGrupos"),botao=document.getElementById("btnConsultarApuramento");
+  if(!clienteSupabase){lista.innerHTML='<p class="mensagem erro">Supabase não está configurado.</p>';return;}
+  botao.disabled=true;botao.textContent="🔄 A consultar...";lista.innerHTML='<p class="vazio">A consultar classificação...</p>';
 
-  if (!clienteSupabase) {
-    lista.innerHTML = '<p class="mensagem erro">Supabase não está configurado.</p>';
-    return;
-  }
-
-  botao.disabled = true;
-  botao.textContent = "🔄 A consultar...";
-  lista.innerHTML = '<p class="vazio">A consultar classificação...</p>';
-
-  try {
-    const [
-      resultadoEquipas,
-      resultadoClassificacao,
-      resultadoApuramentos
-    ] = await Promise.all([
-      clienteSupabase
-        .from("equipas")
-        .select("id, nome, grupo")
-        .order("nome", { ascending: true }),
-
-      clienteSupabase
-        .from("classificacao")
-        .select("equipa_id, pontos, pontos_marcados, pontos_sofridos"),
-
-      clienteSupabase
-        .from("apuramento_grupos")
-        .select("grupo, modo_fechamento, estado, primeiro_apurado_id, segundo_apurado_id")
-        .order("grupo", { ascending: true })
+  try{
+    const [re,rc,ra]=await Promise.all([
+      clienteSupabase.from("equipas").select("id,nome,grupo").order("nome",{ascending:true}),
+      clienteSupabase.from("classificacao").select("equipa_id,pontos,pontos_marcados,pontos_sofridos"),
+      clienteSupabase.from("apuramento_grupos").select("grupo,modo_fechamento,estado,primeiro_apurado_id,segundo_apurado_id").order("grupo",{ascending:true})
     ]);
 
-    if (resultadoEquipas.error) throw resultadoEquipas.error;
-    if (resultadoClassificacao.error) throw resultadoClassificacao.error;
-    if (resultadoApuramentos.error) throw resultadoApuramentos.error;
+    if(re.error)throw re.error;
+    if(rc.error)throw rc.error;
+    if(ra.error)throw ra.error;
 
-    const equipas = resultadoEquipas.data || [];
-    const classificacao = resultadoClassificacao.data || [];
-    const apuramentos = resultadoApuramentos.data || [];
+    // CORRECÇÃO: sincronizar os caches com os dados acabados de consultar.
+    // O ranking automático passa a utilizar a classificação actual.
+    equipasCache=re.data||[];
+    window.__classificacaoApuramento=rc.data||[];
+    apuramentosCache=ra.data||[];
 
-    const mapaClassificacao = new Map();
-
-    classificacao.forEach(item => {
-      mapaClassificacao.set(Number(item.equipa_id), {
-        pontos: Number(item.pontos || 0),
-        marcados: Number(item.pontos_marcados || 0),
-        sofridos: Number(item.pontos_sofridos || 0)
+    const mapa=new Map();
+    window.__classificacaoApuramento.forEach(c=>{
+      mapa.set(Number(c.equipa_id),{
+        pontos:Number(c.pontos||0),
+        marcados:Number(c.pontos_marcados||0),
+        sofridos:Number(c.pontos_sofridos||0)
       });
     });
 
-    const grupos = ["A", "B", "C", "D"];
-    lista.innerHTML = "";
+    lista.innerHTML="";
 
-    grupos.forEach(grupo => {
-      const equipasGrupo = equipas
-        .filter(equipa =>
-          String(equipa.grupo || "").trim().toUpperCase() === grupo
-        )
-        .map(equipa => {
-          const dados = mapaClassificacao.get(Number(equipa.id)) || {
-            pontos: 0,
-            marcados: 0,
-            sofridos: 0
-          };
+    GRUPOS.forEach(grupo=>{
+      const eq=equipasCache
+        .filter(e=>String(e.grupo||"").trim().toUpperCase()===grupo)
+        .map(e=>estatisticasEquipa(e,mapa.get(Number(e.id))||{pontos:0,marcados:0,sofridos:0}))
+        .sort(compararClassificacao);
 
-          return {
-            id: Number(equipa.id),
-            nome: equipa.nome,
-            pontos: dados.pontos,
-            marcados: dados.marcados,
-            sofridos: dados.sofridos,
-            saldo: dados.marcados - dados.sofridos
-          };
-        });
+      const ap=apuramentosCache.find(x=>String(x.grupo).toUpperCase()===grupo);
+      const fechado=ap&&ap.estado==="fechado";
+      const empate=eq.length>=3&&empateLinhaApuramento(eq[1],eq[2]);
 
-      equipasGrupo.sort((a, b) =>
-        b.pontos - a.pontos ||
-        b.saldo - a.saldo ||
-        b.marcados - a.marcados ||
-        a.sofridos - b.sofridos
-      );
+      const cartao=document.createElement("div");
+      cartao.className="jogo";
 
-      const apuramento = apuramentos.find(item => item.grupo === grupo);
-      const fechado = apuramento && apuramento.estado === "fechado";
+      let html=`<div class="grupo-titulo"><h3>Grupo ${grupo}</h3>${fechado?'<span class="badge badge-fechado">🔒 Fechado</span>':'<span class="badge badge-aberto">🟢 Aberto</span>'}</div>
+        <p>Modo de fechamento: <strong>${escaparHTML(ap?.modo_fechamento||"Ainda não fechado")}</strong></p>
+        <div class="info"><strong>Classificação pré-visualizada</strong></div>`;
 
-      const cartao = document.createElement("div");
-      cartao.className = "jogo";
+      if(!eq.length)html+='<p class="vazio">Nenhuma equipa encontrada neste grupo.</p>';
 
-      const estadoBadge = fechado
-        ? '<span class="badge badge-fechado">🔒 Grupo fechado</span>'
-        : '<span class="badge badge-aberto">🟢 Grupo aberto</span>';
+      eq.forEach((e,i)=>{
+        html+=`<div class="classificacao-equipa">
+          <div class="posicao ${i<2?"posicao-apurada":""}">${i+1}</div>
+          <div class="equipa-dados">
+            <strong>${escaparHTML(e.nome)}</strong>
+            <div class="estatisticas">${i<2?"🔵 Zona de qualificação · ":""}${e.pontos} pts · Saldo ${e.saldo} · Marcados ${e.marcados} · Sofridos ${e.sofridos}</div>
+          </div>
+        </div>`;
+      });
 
-      let html = `
-        <div class="grupo-titulo">
-          <h3>Grupo ${grupo}</h3>
-          ${estadoBadge}
-        </div>
+      if(fechado){
+        const p1=equipasCache.find(e=>Number(e.id)===Number(ap.primeiro_apurado_id));
+        const p2=equipasCache.find(e=>Number(e.id)===Number(ap.segundo_apurado_id));
+        html+=`<div class="info"><strong>Apurados oficialmente</strong><br>1º — ${escaparHTML(p1?.nome||"Equipa não encontrada")}<br>2º — ${escaparHTML(p2?.nome||"Equipa não encontrada")}</div>`;
+      }else{
+        html+='<div class="info"><strong>Pré-visualização:</strong> as primeiras equipas estão destacadas, mas ainda não estão confirmadas.</div>';
 
-        <p>
-          Modo de fechamento:
-          <strong>${escaparHTML(apuramento?.modo_fechamento || "Não configurado")}</strong>
-        </p>
+        if(eq.length<2)html+='<div class="info">É necessário ter pelo menos duas equipas no grupo para fechar o apuramento.</div>';
+        else if(empate)html+='<div class="info"><span class="badge badge-alerta">⚠️ Empate na linha de apuramento</span><br>O modo automático está bloqueado. Usa o modo manual para escolher os dois apurados.</div>';
 
-        <div class="info">
-          <strong>Classificação pré-visualizada</strong>
-        </div>
-      `;
-
-      if (!equipasGrupo.length) {
-        html += '<p class="vazio">Nenhuma equipa encontrada neste grupo.</p>';
-      } else {
-        equipasGrupo.forEach((equipa, indice) => {
-          const posicao = indice + 1;
-          const qualificaVisualmente = posicao <= 2;
-
-          html += `
-            <div class="classificacao-equipa">
-              <div class="posicao ${qualificaVisualmente ? "posicao-apurada" : ""}">
-                ${posicao}
-              </div>
-
-              <div class="equipa-dados">
-                <strong>${escaparHTML(equipa.nome)}</strong>
-
-                <div class="estatisticas">
-                  ${qualificaVisualmente ? "🔵 Zona de qualificação · " : ""}
-                  ${equipa.pontos} pts
-                  · Saldo ${equipa.saldo}
-                  · Marcados ${equipa.marcados}
-                  · Sofridos ${equipa.sofridos}
-                </div>
-              </div>
-            </div>
-          `;
-        });
+        html+=`
+          <label>Modo de fechamento</label>
+          <select id="modo-${grupo}" onchange="alternarModoManual('${grupo}')">
+            <option value="automatico">Automático — classificação</option>
+            <option value="manual">Manual — escolher equipas</option>
+          </select>
+          <div id="manual-${grupo}" class="campo-manual">
+            <label>1ª equipa apurada</label><select id="primeiro-${grupo}"><option value="">Seleccionar equipa</option></select>
+            <label>2ª equipa apurada</label><select id="segundo-${grupo}"><option value="">Seleccionar equipa</option></select>
+          </div>
+          <div class="botoes-apuramento">
+            <button class="btn-verde" ${eq.length<2||empate?"disabled":""} onclick="fecharGrupo('${grupo}','automatico')">✅ Fechar automaticamente</button>
+            <button class="btn-azul" onclick="fecharGrupo('${grupo}','manual')">✍️ Fechar manualmente</button>
+          </div>`;
       }
 
-      if (fechado) {
-        const primeiro = equipas.find(
-          equipa => Number(equipa.id) === Number(apuramento.primeiro_apurado_id)
-        );
-
-        const segundo = equipas.find(
-          equipa => Number(equipa.id) === Number(apuramento.segundo_apurado_id)
-        );
-
-        html += `
-          <div class="info">
-            <strong>Apurados registados</strong>
-            <br>
-            1º — ${escaparHTML(primeiro?.nome || "Equipa não encontrada")}
-            <br>
-            2º — ${escaparHTML(segundo?.nome || "Equipa não encontrada")}
-          </div>
-        `;
-      } else {
-        html += `
-          <div class="info">
-            <strong>Pré-visualização:</strong>
-            as duas primeiras equipas estão destacadas.
-            Ainda não foram confirmadas como apuradas.
-          </div>
-        `;
-      }
-
-      cartao.innerHTML = html;
+      cartao.innerHTML=html;
       lista.appendChild(cartao);
+
+      if(!fechado){
+        [document.getElementById("primeiro-"+grupo),document.getElementById("segundo-"+grupo)].forEach(sel=>{
+          if(!sel)return;
+          eq.forEach(e=>{
+            const o=document.createElement("option");
+            o.value=e.id;o.textContent=e.nome;sel.appendChild(o);
+          });
+        });
+      }
     });
-
-  } catch (error) {
-    console.error("Erro ao consultar apuramento:", error);
-
-    lista.innerHTML = `
-      <div class="mensagem erro">
-        Erro ao consultar o apuramento:
-        ${escaparHTML(error.message)}
-      </div>
-    `;
-  } finally {
-    botao.disabled = false;
-    botao.textContent = "🔄 Consultar apuramento";
+  }catch(error){
+    console.error("Erro ao consultar apuramento:",error);
+    lista.innerHTML=`<div class="mensagem erro">Erro ao consultar apuramento: ${escaparHTML(error.message)}</div>`;
+  }finally{
+    botao.disabled=false;
+    botao.textContent="🔄 Consultar apuramento";
   }
 }
 
-// ==========================================
-// CARREGAR TODOS OS DADOS
-// ==========================================
+function alternarModoManual(grupo){
+  const modo=document.getElementById("modo-"+grupo)?.value;
+  document.getElementById("manual-"+grupo)?.classList.toggle("ativo",modo==="manual");
+}
 
-async function carregarDados() {
-  if (!clienteSupabase) return;
+async function fecharGrupo(grupo,modo){
+  const ap=apuramentosCache.find(x=>String(x.grupo).toUpperCase()===grupo);
+  if(!ap)return alert("Não foi encontrado o registo de apuramento deste grupo.");
+  if(ap.estado==="fechado")return alert("Este grupo já está fechado.");
 
+  let primeiro=null,segundo=null;
+
+  if(modo==="manual"){
+    primeiro=document.getElementById("primeiro-"+grupo)?.value;
+    segundo=document.getElementById("segundo-"+grupo)?.value;
+    if(!primeiro||!segundo)return alert("Selecciona as duas equipas apuradas.");
+    if(primeiro===segundo)return alert("As duas equipas não podem ser iguais.");
+  }else{
+    // Utiliza o cache sincronizado pela consulta mais recente.
+    const ranking=obterRankingGrupo(grupo);
+    if(ranking.length<2)return alert("O grupo precisa de pelo menos duas equipas.");
+    if(ranking.length>=3&&empateLinhaApuramento(ranking[1],ranking[2]))return alert("Empate na linha de apuramento. Usa o modo manual.");
+    primeiro=ranking[0].id;
+    segundo=ranking[1].id;
+  }
+
+  const nome1=nomeEquipaPorId(primeiro),nome2=nomeEquipaPorId(segundo);
+  const mensagem=`CONFIRMAR FECHAMENTO DO GRUPO ${grupo}\n\nModo: ${modo==="automatico"?"Automático":"Manual"}\n1º apurado: ${nome1}\n2º apurado: ${nome2}\n\nEsta operação regista oficialmente os apurados. Continuar?`;
+  if(!confirm(mensagem))return;
+
+  mostrarMensagem("🔄 A confirmar apuramento do Grupo "+grupo+"...");
+
+  const {data,error}=await clienteSupabase.rpc("fechar_apuramento_grupo",{
+    p_grupo:grupo,
+    p_modo:modo,
+    p_primeiro_apurado_id:modo==="manual"?Number(primeiro):null,
+    p_segundo_apurado_id:modo==="manual"?Number(segundo):null
+  });
+
+  if(error){
+    console.error(error);
+    mostrarMensagem("🔴 O grupo não foi fechado: "+error.message,"erro");
+    alert("O Supabase recusou o fechamento:\n\n"+error.message);
+    return;
+  }
+
+  mostrarMensagem("🟢 Grupo "+grupo+" fechado com sucesso.","sucesso");
+  alert("✅ Apuramento registado!\nGrupo "+grupo+"\n1º: "+nome1+"\n2º: "+nome2+"\n\n"+(typeof data==="string"?data:""));
+  await carregarApuramentoGrupos();
+  await atualizarResumo();
+}
+
+function obterRankingGrupo(grupo){
+  const classificacaoCache=window.__classificacaoApuramento||[];
+  const equipaGrupo=equipasCache.filter(e=>String(e.grupo||"").trim().toUpperCase()===grupo);
+
+  return equipaGrupo.map(e=>{
+    const c=classificacaoCache.find(x=>Number(x.equipa_id)===Number(e.id))||{};
+    const marcados=Number(c.pontos_marcados||0);
+    const sofridos=Number(c.pontos_sofridos||0);
+    return{
+      id:Number(e.id),
+      nome:e.nome,
+      pontos:Number(c.pontos||0),
+      marcados,
+      sofridos,
+      saldo:marcados-sofridos
+    };
+  }).sort(compararClassificacao);
+}
+
+async function atualizarResumo(){
+  document.getElementById("totalEquipas").textContent=equipasCache.length;
+  document.getElementById("totalJogos").textContent=jogosCache.length;
+  document.getElementById("totalTerminados").textContent=jogosCache.filter(j=>j.estado==="terminado").length;
+
+  if(!apuramentosCache.length){
+    const {data,error}=await clienteSupabase.from("apuramento_grupos").select("grupo,estado");
+    if(!error)apuramentosCache=data||[];
+  }
+
+  document.getElementById("totalGruposFechados").textContent=apuramentosCache.filter(a=>a.estado==="fechado").length;
+}
+
+async function carregarDados(){
+  if(!clienteSupabase)return;
   mostrarMensagem("🔄 A carregar dados do painel...");
 
-  try {
+  try{
     await carregarFases();
     await carregarEquipas();
+
+    const {data:classe,error:erroClasse}=await clienteSupabase.from("classificacao").select("equipa_id,pontos,pontos_marcados,pontos_sofridos");
+    if(erroClasse)throw erroClasse;
+    window.__classificacaoApuramento=classe||[];
+
     await carregarJogos();
 
-    mostrarMensagem(
-      "🟢 Ligação ativa. Dados atualizados.",
-      "sucesso"
-    );
-  } catch (error) {
-    console.error(error);
+    const {data:aps,error:erroAps}=await clienteSupabase.from("apuramento_grupos").select("grupo,modo_fechamento,estado,primeiro_apurado_id,segundo_apurado_id");
+    if(erroAps)throw erroAps;
+    apuramentosCache=aps||[];
 
-    mostrarMensagem(
-      "🔴 Erro ao carregar dados: " + error.message,
-      "erro"
-    );
+    await atualizarResumo();
+    mostrarMensagem("🟢 Ligação activa. Dados actualizados.","sucesso");
+  }catch(error){
+    console.error(error);
+    mostrarMensagem("🔴 Erro ao carregar dados: "+error.message,"erro");
   }
 }
 
-function mostrarLogin() {
-  document.getElementById("areaLogin").hidden = false;
-  document.getElementById("painelAdmin").hidden = true;
+function mostrarLogin(){
+  document.getElementById("areaLogin").hidden=false;
+  document.getElementById("painelAdmin").hidden=true;
+}
+function mostrarPainel(email){
+  document.getElementById("areaLogin").hidden=true;
+  document.getElementById("painelAdmin").hidden=false;
+  document.getElementById("utilizadorAdmin").textContent="Sessão iniciada: "+(email||"Administrador");
 }
 
-function mostrarPainel(email) {
-  document.getElementById("areaLogin").hidden = true;
-  document.getElementById("painelAdmin").hidden = false;
-
-  document.getElementById("utilizadorAdmin").textContent =
-    "Sessão iniciada: " + (email || "Administrador");
-}
-
-async function verificarAdministrador() {
-  if (!clienteSupabase) {
+async function verificarAdministrador(){
+  if(!clienteSupabase){
     mostrarLogin();
-    mostrarMensagem("🔴 Não foi possível ligar ao Supabase.", "erro");
+    mostrarMensagem("🔴 Não foi possível ligar ao Supabase.","erro");
     return;
   }
 
   mostrarLogin();
-  mostrarMensagem("🔄 A verificar a sessão...");
+  mostrarMensagem("🔄 A verificar sessão...");
 
-  try {
-    const { data: sessaoData, error: sessaoErro } =
-      await clienteSupabase.auth.getSession();
+  try{
+    const {data:s,error:se}=await clienteSupabase.auth.getSession();
+    if(se)throw se;
 
-    if (sessaoErro) throw sessaoErro;
-
-    const sessao = sessaoData.session;
-
-    if (!sessao) {
+    if(!s.session){
       mostrarLogin();
       mostrarMensagem("🔐 Inicia sessão para aceder ao painel.");
       return;
     }
 
-    const { data: utilizadorData, error: utilizadorErro } =
-      await clienteSupabase.auth.getUser();
-
-    if (utilizadorErro || !utilizadorData.user) {
+    const {data:u,error:ue}=await clienteSupabase.auth.getUser();
+    if(ue||!u.user){
       await clienteSupabase.auth.signOut();
       mostrarLogin();
-      mostrarMensagem("🔴 Não foi possível validar a sessão.", "erro");
+      mostrarMensagem("🔴 Não foi possível validar a sessão.","erro");
       return;
     }
 
-    const { data: autorizado, error: adminErro } =
-      await clienteSupabase.rpc("is_admin");
-
-    if (adminErro) {
-      console.error(adminErro);
+    const {data:aut,error:ae}=await clienteSupabase.rpc("is_admin");
+    if(ae){
+      console.error(ae);
       mostrarLogin();
-      mostrarMensagem("🔴 Não foi possível verificar as permissões.", "erro");
+      mostrarMensagem("🔴 Não foi possível verificar permissões.","erro");
       return;
     }
 
-    if (autorizado !== true) {
+    if(aut!==true){
       await clienteSupabase.auth.signOut();
       mostrarLogin();
-      mostrarMensagem(
-        "⛔ Esta conta não tem autorização administrativa.",
-        "erro"
-      );
+      mostrarMensagem("⛔ Esta conta não tem autorização administrativa.","erro");
       return;
     }
 
-    mostrarPainel(utilizadorData.user.email);
-
-    mostrarMensagem(
-      "🟢 Acesso autorizado. Painel pronto.",
-      "sucesso"
-    );
-
+    mostrarPainel(u.user.email);
+    mostrarMensagem("🟢 Acesso autorizado. Painel pronto.","sucesso");
     await carregarDados();
-
-  } catch (error) {
+  }catch(error){
     console.error(error);
     mostrarLogin();
-    mostrarMensagem("🔴 Erro de autenticação: " + error.message, "erro");
+    mostrarMensagem("🔴 Erro de autenticação: "+error.message,"erro");
   }
 }
 
-async function entrarNoPainel(event) {
+async function entrarNoPainel(event){
   event.preventDefault();
+  if(!clienteSupabase)return mostrarMensagem("🔴 Supabase não está configurado.","erro");
 
-  if (!clienteSupabase) {
-    mostrarMensagem("🔴 Supabase não está configurado.", "erro");
-    return;
-  }
+  const email=document.getElementById("emailLogin").value.trim();
+  const senha=document.getElementById("senhaLogin").value;
+  const btn=document.getElementById("btnEntrar");
 
-  const email = document.getElementById("emailLogin").value.trim();
-  const senha = document.getElementById("senhaLogin").value;
-  const botao = document.getElementById("btnEntrar");
-
-  botao.disabled = true;
-  botao.textContent = "A verificar...";
+  btn.disabled=true;
+  btn.textContent="A verificar...";
   mostrarMensagem("🔄 A autenticar...");
 
-  try {
-    const { error } = await clienteSupabase.auth.signInWithPassword({
-      email,
-      password: senha
-    });
-
-    if (error) {
-      mostrarMensagem("🔴 E-mail ou palavra-passe incorrectos.", "erro");
+  try{
+    const {error}=await clienteSupabase.auth.signInWithPassword({email,password:senha});
+    if(error){
+      mostrarMensagem("🔴 E-mail ou palavra-passe incorrectos.","erro");
       return;
     }
-
     await verificarAdministrador();
-
-  } catch (error) {
+  }catch(error){
     console.error(error);
-    mostrarMensagem("🔴 Erro ao iniciar sessão: " + error.message, "erro");
-  } finally {
-    botao.disabled = false;
-    botao.textContent = "🔓 Entrar no painel";
+    mostrarMensagem("🔴 Erro ao iniciar sessão: "+error.message,"erro");
+  }finally{
+    btn.disabled=false;
+    btn.textContent="🔓 Entrar no painel";
   }
 }
 
-async function terminarSessao() {
-  if (!confirm("Tens a certeza que queres terminar a sessão?")) return;
+async function terminarSessao(){
+  if(!confirm("Tens a certeza que queres terminar a sessão?"))return;
 
-  try {
-    const { error } = await clienteSupabase.auth.signOut();
-    if (error) throw error;
+  try{
+    const {error}=await clienteSupabase.auth.signOut();
+    if(error)throw error;
 
     mostrarLogin();
     document.getElementById("formLogin").reset();
-
-    mostrarMensagem("🔐 Sessão terminada com sucesso.", "sucesso");
-  } catch (error) {
+    mostrarMensagem("🔐 Sessão terminada com sucesso.","sucesso");
+  }catch(error){
     console.error(error);
-    mostrarMensagem("🔴 Erro ao terminar sessão: " + error.message, "erro");
+    mostrarMensagem("🔴 Erro ao terminar sessão: "+error.message,"erro");
   }
 }
 
-document.addEventListener("DOMContentLoaded", function() {
+document.addEventListener("DOMContentLoaded",()=>{
   mostrarLogin();
 
-  if (!clienteSupabase) {
-    mostrarMensagem("🔴 Erro na configuração do Supabase.", "erro");
+  if(!clienteSupabase){
+    mostrarMensagem("🔴 Erro na configuração do Supabase.","erro");
     return;
   }
 
-  document
-    .getElementById("formLogin")
-    .addEventListener("submit", entrarNoPainel);
-
+  document.getElementById("formLogin").addEventListener("submit",entrarNoPainel);
   verificarAdministrador();
 });
 </script>
-
 </body>
-        </html>
+</html>
