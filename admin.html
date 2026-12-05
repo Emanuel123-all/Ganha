@@ -64,7 +64,6 @@
     .equipa-dados strong{display:block;overflow-wrap:anywhere}
     .estatisticas{font-size:13px;color:#64748b;margin-top:4px}
     .rodape{text-align:center;color:#94a3b8;font-size:12px;padding:20px}
-
     .navegacao{display:flex;gap:7px;overflow-x:auto;padding:8px;margin:0 0 18px;background:#fff;border:1px solid var(--borda);border-radius:14px;position:sticky;top:5px;z-index:5}
     .tab{flex:1;min-width:max-content;background:transparent;color:#475569;border:1px solid transparent;margin:0;padding:12px}
     .tab.ativa{background:#dbeafe;color:#1d4ed8;border-color:#bfdbfe}
@@ -78,6 +77,25 @@
     .campo-manual{display:none}
     .campo-manual.ativo{display:block}
     .botoes-apuramento{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+
+    /* Novos filtros da lista de jogos */
+    .filtros-jogos{
+      display:grid;
+      grid-template-columns:2fr 1fr 1fr 1fr;
+      gap:10px;
+      margin:15px 0;
+      padding:14px;
+      background:#f8fafc;
+      border:1px solid var(--borda);
+      border-radius:12px;
+    }
+    .filtros-jogos input,.filtros-jogos select{margin:0}
+    .contador-filtros{font-size:13px;color:var(--secundario);margin:8px 0}
+    .grupo-selecao{padding:12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;margin:10px 0}
+    .grupo-selecao p{margin:0;font-size:13px;color:#1e40af}
+    @media(max-width:800px){
+      .filtros-jogos{grid-template-columns:1fr 1fr}
+    }
     @media(max-width:650px){
       .linha{grid-template-columns:1fr;gap:4px}
       .caixa{padding:17px}
@@ -85,6 +103,7 @@
       .resumo-grid{grid-template-columns:1fr 1fr}
       .navegacao{top:0;border-radius:0;margin-left:-3.2%;width:106.4%}
       .tab{padding:10px 12px}
+      .filtros-jogos{grid-template-columns:1fr}
     }
   </style>
 </head>
@@ -163,12 +182,32 @@
       <div class="caixa">
         <h2>➕ Criar jogo</h2>
         <p class="subtitulo">Agenda uma partida da competição.</p>
+
         <label>Fase da competição</label>
-        <select id="faseJogo"><option value="6">Fase de grupos</option></select>
-        <div class="linha">
-          <div><label>Equipa da casa</label><select id="equipaCasa"><option value="">Selecionar equipa</option></select></div>
-          <div><label>Equipa visitante</label><select id="equipaFora"><option value="">Selecionar equipa</option></select></div>
+        <select id="faseJogo">
+          <option value="6">Fase de grupos</option>
+        </select>
+
+        <!-- Novo: grupo obrigatório na fase de grupos -->
+        <div id="blocoGrupoJogo" class="grupo-selecao">
+          <label for="grupoFiltroJogo">Primeiro, selecciona o grupo</label>
+          <select id="grupoFiltroJogo">
+            <option value="">Seleccionar grupo</option>
+          </select>
+          <p>Na fase de grupos, só serão apresentadas equipas do grupo seleccionado.</p>
         </div>
+
+        <div class="linha">
+          <div>
+            <label>Equipa da casa</label>
+            <select id="equipaCasa"><option value="">Seleccionar equipa</option></select>
+          </div>
+          <div>
+            <label>Equipa visitante</label>
+            <select id="equipaFora"><option value="">Seleccionar equipa</option></select>
+          </div>
+        </div>
+
         <div class="linha">
           <div><label>Data</label><input type="date" id="dataJogo"></div>
           <div><label>Hora</label><input type="time" id="horaJogo"></div>
@@ -176,9 +215,41 @@
         <input type="text" id="localJogo" placeholder="Local do jogo">
         <button class="btn-azul" onclick="adicionarJogo()">➕ Criar jogo</button>
       </div>
+
       <div class="caixa">
         <h2>📅 Jogos e resultados</h2>
-        <p class="subtitulo">Altera fase, resultado, estado e MVP de cada partida.</p>
+        <p class="subtitulo">Pesquisa e filtra partidas para encontrar rapidamente o jogo que pretendes editar.</p>
+
+        <!-- Novos filtros -->
+        <div class="filtros-jogos">
+          <div>
+            <label for="pesquisaJogos">🔎 Pesquisar equipa</label>
+            <input type="search" id="pesquisaJogos" placeholder="Escreve o nome de uma equipa...">
+          </div>
+          <div>
+            <label for="filtroFaseJogos">Fase</label>
+            <select id="filtroFaseJogos">
+              <option value="">Todas as fases</option>
+            </select>
+          </div>
+          <div>
+            <label for="filtroGrupoJogos">Grupo</label>
+            <select id="filtroGrupoJogos">
+              <option value="">Todos os grupos</option>
+            </select>
+          </div>
+          <div>
+            <label for="filtroEstadoJogos">Estado</label>
+            <select id="filtroEstadoJogos">
+              <option value="">Todos os estados</option>
+              <option value="agendado">Agendado</option>
+              <option value="em_andamento">Em andamento</option>
+              <option value="terminado">Terminado</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="contadorJogosFiltrados" class="contador-filtros"></p>
         <div id="listaJogos">A carregar...</div>
       </div>
     </section>
@@ -234,101 +305,312 @@ async function carregarFases(){
   const mapa=new Map((data||[]).map(f=>[Number(f.id),f]));
   const faltantes=IDS_FASES.filter(id=>!mapa.has(id));
   if(faltantes.length)throw new Error("Fases não encontradas: "+faltantes.join(", "));
-  fasesCache=IDS_FASES.map(id=>mapa.get(id));atualizarSelectFases();
+  fasesCache=IDS_FASES.map(id=>mapa.get(id));
+  atualizarSelectFases();
 }
 function atualizarSelectFases(){
-  const select=document.getElementById("faseJogo");select.innerHTML="";
-  fasesCache.forEach(f=>{const o=document.createElement("option");o.value=f.id;o.textContent=f.nome;select.appendChild(o);});
+  const select=document.getElementById("faseJogo");
+  select.innerHTML="";
+  fasesCache.forEach(f=>{
+    const o=document.createElement("option");
+    o.value=f.id;o.textContent=f.nome;select.appendChild(o);
+  });
   select.value="6";
+
+  const filtro=document.getElementById("filtroFaseJogos");
+  filtro.innerHTML='<option value="">Todas as fases</option>';
+  fasesCache.forEach(f=>{
+    const o=document.createElement("option");
+    o.value=f.id;o.textContent=f.nome;filtro.appendChild(o);
+  });
+  atualizarCamposSelecaoJogo();
 }
 function obterNomeFase(id){
-  const f=fasesCache.find(item=>Number(item.id)===Number(id));return f?f.nome:NOMES_FASES[id]||"Fase desconhecida";
+  const f=fasesCache.find(item=>Number(item.id)===Number(id));
+  return f?f.nome:NOMES_FASES[id]||"Fase desconhecida";
+}
+
+/* =======================================
+   NOVO: GRUPO E FILTRAGEM DAS EQUIPAS
+======================================= */
+function obterGruposDisponiveis(){
+  const grupos=equipasCache
+    .map(e=>String(e.grupo||"").trim().toUpperCase())
+    .filter(Boolean);
+  return [...new Set([...GRUPOS,...grupos])].sort();
+}
+
+function actualizarSelectGruposJogo(){
+  const select=document.getElementById("grupoFiltroJogo");
+  const valorAnterior=select.value;
+  select.innerHTML='<option value="">Seleccionar grupo</option>';
+
+  obterGruposDisponiveis().forEach(grupo=>{
+    const option=document.createElement("option");
+    option.value=grupo;
+    option.textContent="Grupo "+grupo;
+    select.appendChild(option);
+  });
+
+  if([...select.options].some(o=>o.value===valorAnterior)){
+    select.value=valorAnterior;
+  }
+
+  actualizarSelectFiltroGrupo();
+}
+
+function actualizarSelectFiltroGrupo(){
+  const select=document.getElementById("filtroGrupoJogos");
+  const valorAnterior=select.value;
+  select.innerHTML='<option value="">Todos os grupos</option>';
+
+  obterGruposDisponiveis().forEach(grupo=>{
+    const option=document.createElement("option");
+    option.value=grupo;
+    option.textContent="Grupo "+grupo;
+    select.appendChild(option);
+  });
+
+  if([...select.options].some(o=>o.value===valorAnterior)){
+    select.value=valorAnterior;
+  }
+}
+
+function atualizarCamposSelecaoJogo(){
+  const faseId=Number(document.getElementById("faseJogo").value);
+  const bloco=document.getElementById("blocoGrupoJogo");
+  bloco.style.display=faseId===6?"block":"none";
+
+  if(faseId!==6){
+    document.getElementById("grupoFiltroJogo").value="";
+  }
+
+  atualizarSelectsEquipas();
 }
 
 async function carregarEquipas(){
   const {data,error}=await clienteSupabase.from("equipas").select("id,nome,grupo,cor").order("id",{ascending:true});
   if(error)throw error;
   equipasCache=data||[];
-  const lista=document.getElementById("listaEquipas");lista.innerHTML="";
+
+  const lista=document.getElementById("listaEquipas");
+  lista.innerHTML="";
   if(!equipasCache.length)lista.innerHTML='<p class="vazio">Nenhuma equipa registada.</p>';
+
   equipasCache.forEach(e=>{
-    const div=document.createElement("div");div.className="equipa";
+    const div=document.createElement("div");
+    div.className="equipa";
     div.innerHTML=`<strong>${escaparHTML(e.nome)}</strong><div class="info">Grupo: ${escaparHTML(e.grupo||"-")}<br>Estado: ${escaparHTML(e.cor||"normal")}</div><button class="btn-vermelho" onclick="apagarEquipa(${Number(e.id)})">🗑️ Apagar equipa</button>`;
     lista.appendChild(div);
   });
+
+  actualizarSelectGruposJogo();
   atualizarSelectsEquipas();
 }
+
 function atualizarSelectsEquipas(){
-  const casa=document.getElementById("equipaCasa"),fora=document.getElementById("equipaFora");
-  casa.innerHTML='<option value="">Selecionar equipa</option>';fora.innerHTML='<option value="">Selecionar equipa</option>';
-  equipasCache.forEach(e=>[casa,fora].forEach(s=>{const o=document.createElement("option");o.value=e.id;o.textContent=e.nome;s.appendChild(o);}));
+  const casa=document.getElementById("equipaCasa");
+  const fora=document.getElementById("equipaFora");
+  const faseId=Number(document.getElementById("faseJogo").value);
+  const grupoSelecionado=document.getElementById("grupoFiltroJogo").value;
+
+  casa.innerHTML='<option value="">Selecionar equipa</option>';
+  fora.innerHTML='<option value="">Selecionar equipa</option>';
+
+  let equipasDisponiveis=equipasCache;
+
+  if(faseId===6){
+    if(!grupoSelecionado){
+      casa.innerHTML='<option value="">Escolhe primeiro o grupo</option>';
+      fora.innerHTML='<option value="">Escolhe primeiro o grupo</option>';
+      return;
+    }
+    equipasDisponiveis=equipasCache.filter(e=>
+      String(e.grupo||"").trim().toUpperCase()===grupoSelecionado
+    );
+  }
+
+  equipasDisponiveis.forEach(e=>{
+    const grupo=String(e.grupo||"Sem grupo").trim().toUpperCase();
+    [casa,fora].forEach(select=>{
+      const option=document.createElement("option");
+      option.value=e.id;
+      option.textContent=`${e.nome} — Grupo ${grupo}`;
+      select.appendChild(option);
+    });
+  });
 }
+
 async function adicionarEquipa(){
   const nome=document.getElementById("nomeEquipa").value.trim();
   const grupo=document.getElementById("grupoEquipa").value.trim().toUpperCase();
+
   if(!nome)return alert("Coloca o nome da equipa.");
   if(grupo&&!GRUPOS.includes(grupo))return alert("O grupo deve ser A, B, C ou D.");
+
   const {error}=await clienteSupabase.from("equipas").insert({nome,grupo:grupo||null,cor:"normal"});
   if(error)return alert("Erro ao adicionar equipa:\n\n"+error.message);
-  document.getElementById("nomeEquipa").value="";document.getElementById("grupoEquipa").value="";
-  alert("✅ Equipa adicionada!");await carregarDados();
+
+  document.getElementById("nomeEquipa").value="";
+  document.getElementById("grupoEquipa").value="";
+  alert("✅ Equipa adicionada!");
+  await carregarDados();
 }
+
 async function apagarEquipa(id){
   if(!confirm("Tens a certeza que queres apagar esta equipa? Esta acção pode afectar jogos e classificação."))return;
+
   const {error}=await clienteSupabase.from("equipas").delete().eq("id",id);
   if(error)return alert("Erro ao apagar equipa:\n\n"+error.message);
+
   const r=await recalcularClassificacao();
-  alert(r.ok?"✅ Equipa apagada!": "Equipa apagada, mas classificação não actualizada:\n"+r.error);
+  alert(r.ok?"✅ Equipa apagada!":"Equipa apagada, mas classificação não actualizada:\n"+r.error);
   await carregarDados();
 }
 
 async function adicionarJogo(){
   const faseId=Number(document.getElementById("faseJogo").value);
-  const casa=document.getElementById("equipaCasa").value,fora=document.getElementById("equipaFora").value;
-  const dataJogo=document.getElementById("dataJogo").value,hora=document.getElementById("horaJogo").value,local=document.getElementById("localJogo").value.trim();
+  const casa=document.getElementById("equipaCasa").value;
+  const fora=document.getElementById("equipaFora").value;
+  const grupoSelecionado=document.getElementById("grupoFiltroJogo").value;
+  const dataJogo=document.getElementById("dataJogo").value;
+  const hora=document.getElementById("horaJogo").value;
+  const local=document.getElementById("localJogo").value.trim();
+
   if(!IDS_FASES.includes(faseId))return alert("Selecciona uma fase válida.");
+  if(faseId===6&&!grupoSelecionado)return alert("Selecciona primeiro o grupo.");
   if(!casa||!fora)return alert("Selecciona as duas equipas.");
   if(casa===fora)return alert("As equipas não podem ser iguais.");
+
   if(faseId===6){
-    const ec=equipasCache.find(e=>Number(e.id)===Number(casa)),ef=equipasCache.find(e=>Number(e.id)===Number(fora));
-    if(!ec||!ef||String(ec.grupo||"").toUpperCase()!==String(ef.grupo||"").toUpperCase())return alert("Na fase de grupos, as equipas têm de pertencer ao mesmo grupo.");
+    const ec=equipasCache.find(e=>Number(e.id)===Number(casa));
+    const ef=equipasCache.find(e=>Number(e.id)===Number(fora));
+    if(!ec||!ef||String(ec.grupo||"").toUpperCase()!==String(ef.grupo||"").toUpperCase())
+      return alert("Na fase de grupos, as equipas têm de pertencer ao mesmo grupo.");
+    if(String(ec.grupo||"").toUpperCase()!==grupoSelecionado)
+      return alert("As equipas seleccionadas não pertencem ao grupo escolhido.");
   }
+
   const {error}=await clienteSupabase.from("jogos").insert({
     equipa_casa_id:Number(casa),equipa_fora_id:Number(fora),fase_id:faseId,
     data_jogo:dataJogo||null,hora_jogo:hora||null,local:local||null,
     pontos_casa:0,pontos_fora:0,estado:"agendado"
   });
+
   if(error)return alert("Erro ao criar jogo:\n\n"+error.message);
+
   alert("✅ Jogo criado!\nFase: "+obterNomeFase(faseId));
   ["equipaCasa","equipaFora","dataJogo","horaJogo","localJogo"].forEach(id=>document.getElementById(id).value="");
-  document.getElementById("faseJogo").value="6";await carregarDados();
+  document.getElementById("faseJogo").value="6";
+  document.getElementById("grupoFiltroJogo").value="";
+  atualizarCamposSelecaoJogo();
+  await carregarDados();
+}
+
+/* =======================================
+   NOVO: FILTROS DA LISTA DE JOGOS
+======================================= */
+function obterNomeGrupoEquipa(id){
+  const equipa=equipasCache.find(e=>Number(e.id)===Number(id));
+  return equipa?String(equipa.grupo||"Sem grupo").toUpperCase():"Sem grupo";
+}
+
+function aplicarFiltrosJogos(){
+  const pesquisa=document.getElementById("pesquisaJogos").value.trim().toLowerCase();
+  const fase=document.getElementById("filtroFaseJogos").value;
+  const grupo=document.getElementById("filtroGrupoJogos").value;
+  const estado=document.getElementById("filtroEstadoJogos").value;
+
+  const filtrados=jogosCache.filter(j=>{
+    const nomeCasa=nomeEquipaPorId(j.equipa_casa_id).toLowerCase();
+    const nomeFora=nomeEquipaPorId(j.equipa_fora_id).toLowerCase();
+
+    const correspondePesquisa=!pesquisa||
+      nomeCasa.includes(pesquisa)||nomeFora.includes(pesquisa);
+
+    const correspondeFase=!fase||Number(j.fase_id)===Number(fase);
+    const correspondeEstado=!estado||j.estado===estado;
+
+    const grupoCasa=obterNomeGrupoEquipa(j.equipa_casa_id);
+    const grupoFora=obterNomeGrupoEquipa(j.equipa_fora_id);
+    const correspondeGrupo=!grupo||
+      grupoCasa===grupo||grupoFora===grupo;
+
+    return correspondePesquisa&&correspondeFase&&correspondeEstado&&correspondeGrupo;
+  });
+
+  renderizarJogos(filtrados);
+}
+
+function renderizarJogos(listaJogos){
+  const lista=document.getElementById("listaJogos");
+  const contador=document.getElementById("contadorJogosFiltrados");
+  lista.innerHTML="";
+
+  contador.textContent=`A mostrar ${listaJogos.length} de ${jogosCache.length} jogo(s).`;
+
+  if(!listaJogos.length){
+    lista.innerHTML='<p class="vazio">Nenhum jogo corresponde aos filtros seleccionados.</p>';
+    atualizarResumo();
+    return;
+  }
+
+  const mapa={};
+  equipasCache.forEach(e=>mapa[e.id]=e.nome);
+
+  IDS_FASES.forEach(fase=>{
+    const js=listaJogos.filter(j=>Number(j.fase_id)===fase);
+    if(!js.length)return;
+
+    const h=document.createElement("h3");
+    h.className="titulo-fase";
+    h.textContent=obterNomeFase(fase)+" · "+js.length+" jogo(s)";
+    lista.appendChild(h);
+
+    js.forEach(j=>criarCartaoJogo(j,mapa,lista));
+  });
+
+  listaJogos.filter(j=>!IDS_FASES.includes(Number(j.fase_id)))
+    .forEach(j=>criarCartaoJogo(j,mapa,lista));
+
+  atualizarResumo();
 }
 
 async function carregarJogos(){
-  const {data,error}=await clienteSupabase.from("jogos").select("id,fase_id,data_jogo,hora_jogo,local,pontos_casa,pontos_fora,estado,equipa_casa_id,equipa_fora_id,mvp_nome").order("data_jogo",{ascending:true}).order("hora_jogo",{ascending:true});
-  if(error)throw error;jogosCache=data||[];
-  const lista=document.getElementById("listaJogos");lista.innerHTML="";
-  if(!jogosCache.length){lista.innerHTML='<p class="vazio">Nenhum jogo registado.</p>';atualizarResumo();return;}
-  const mapa={};equipasCache.forEach(e=>mapa[e.id]=e.nome);
-  IDS_FASES.forEach(fase=>{
-    const js=jogosCache.filter(j=>Number(j.fase_id)===fase);
-    const h=document.createElement("h3");h.className="titulo-fase";h.textContent=obterNomeFase(fase)+" · "+js.length+" jogos";lista.appendChild(h);
-    if(!js.length){const p=document.createElement("p");p.className="vazio";p.textContent="Nenhum jogo nesta fase.";lista.appendChild(p);}
-    js.forEach(j=>criarCartaoJogo(j,mapa,lista));
-  });
-  jogosCache.filter(j=>!IDS_FASES.includes(Number(j.fase_id))).forEach(j=>criarCartaoJogo(j,mapa,lista));
-  atualizarResumo();
+  const {data,error}=await clienteSupabase.from("jogos")
+    .select("id,fase_id,data_jogo,hora_jogo,local,pontos_casa,pontos_fora,estado,equipa_casa_id,equipa_fora_id,mvp_nome")
+    .order("data_jogo",{ascending:true})
+    .order("hora_jogo",{ascending:true});
+
+  if(error)throw error;
+  jogosCache=data||[];
+  aplicarFiltrosJogos();
 }
+
 function criarCartaoJogo(j,mapa,lista){
-  const nc=mapa[j.equipa_casa_id]||"Equipa",nf=mapa[j.equipa_fora_id]||"Equipa",fase=Number(j.fase_id);
-  const div=document.createElement("div");div.className="jogo";
-  const opts=fasesCache.map(f=>`<option value="${f.id}" ${fase===Number(f.id)?"selected":""}>${escaparHTML(f.nome)}</option>`).join("");
+  const nc=mapa[j.equipa_casa_id]||"Equipa";
+  const nf=mapa[j.equipa_fora_id]||"Equipa";
+  const fase=Number(j.fase_id);
+  const grupoCasa=obterNomeGrupoEquipa(j.equipa_casa_id);
+  const grupoFora=obterNomeGrupoEquipa(j.equipa_fora_id);
+
+  const div=document.createElement("div");
+  div.className="jogo";
+
+  const opts=fasesCache.map(f=>
+    `<option value="${f.id}" ${fase===Number(f.id)?"selected":""}>${escaparHTML(f.nome)}</option>`
+  ).join("");
+
   div.innerHTML=`
-    <strong>${escaparHTML(nc)} × ${escaparHTML(nf)}</strong><br>
+    <strong>${escaparHTML(nc)} (Grupo ${escaparHTML(grupoCasa)}) × ${escaparHTML(nf)} (Grupo ${escaparHTML(grupoFora)})</strong><br>
     <span class="estado">${escaparHTML(j.estado||"Sem estado")}</span>
     <div class="info">📅 ${escaparHTML(j.data_jogo||"-")}<br>🕐 ${escaparHTML(j.hora_jogo?j.hora_jogo.substring(0,5):"-")}<br>📍 ${escaparHTML(j.local||"-")}</div>
     <label>Fase</label><select id="fase-${j.id}">${!IDS_FASES.includes(fase)?'<option value="" selected>Seleccionar fase</option>':""}${opts}</select>
-    <div class="resultado"><input type="number" min="0" step="1" id="casa-${j.id}" value="${j.pontos_casa??0}"><strong>×</strong><input type="number" min="0" step="1" id="fora-${j.id}" value="${j.pontos_fora??0}"></div>
+    <div class="resultado">
+      <input type="number" min="0" step="1" id="casa-${j.id}" value="${j.pontos_casa??0}">
+      <strong>×</strong>
+      <input type="number" min="0" step="1" id="fora-${j.id}" value="${j.pontos_fora??0}">
+    </div>
     <label>Estado</label><select id="estado-${j.id}">
       <option value="agendado" ${j.estado==="agendado"?"selected":""}>Agendado</option>
       <option value="em_andamento" ${j.estado==="em_andamento"?"selected":""}>Em andamento</option>
@@ -339,45 +621,90 @@ function criarCartaoJogo(j,mapa,lista){
     <button class="btn-azul" onclick="guardarMVP(${Number(j.id)})">🏅 Guardar MVP</button>
     <button class="btn-verde" onclick="guardarResultado(${Number(j.id)})">💾 Guardar alterações</button>
     <button class="btn-vermelho" onclick="apagarJogo(${Number(j.id)})">🗑️ Apagar jogo</button>`;
+
   lista.appendChild(div);
 }
+
 async function guardarMVP(id){
-  const campo=document.getElementById("mvp-"+id);if(!campo)return alert("Campo do MVP não encontrado.");
-  const nome=campo.value.trim();if(nome.length>100)return alert("O nome do MVP não pode ultrapassar 100 caracteres.");
-  const {data,error}=await clienteSupabase.from("jogos").update({mvp_nome:nome||null}).eq("id",id).select("id,mvp_nome").single();
+  const campo=document.getElementById("mvp-"+id);
+  if(!campo)return alert("Campo do MVP não encontrado.");
+
+  const nome=campo.value.trim();
+  if(nome.length>100)return alert("O nome do MVP não pode ultrapassar 100 caracteres.");
+
+  const {data,error}=await clienteSupabase.from("jogos")
+    .update({mvp_nome:nome||null}).eq("id",id).select("id,mvp_nome").single();
+
   if(error)return alert("Erro ao guardar MVP:\n\n"+error.message);
-  alert(data.mvp_nome?"🏅 MVP guardado: "+data.mvp_nome:"MVP removido deste jogo.");await carregarJogos();
+
+  alert(data.mvp_nome?"🏅 MVP guardado: "+data.mvp_nome:"MVP removido deste jogo.");
+  await carregarJogos();
 }
+
 async function recalcularClassificacao(){
   const {error}=await clienteSupabase.rpc("recalcular_classificacao");
   if(error){console.error(error);return{ok:false,error:error.message};}
   return{ok:true};
 }
+
 async function guardarResultado(id){
-  const c=document.getElementById("casa-"+id),f=document.getElementById("fora-"+id),e=document.getElementById("estado-"+id),fase=document.getElementById("fase-"+id);
+  const c=document.getElementById("casa-"+id);
+  const f=document.getElementById("fora-"+id);
+  const e=document.getElementById("estado-"+id);
+  const fase=document.getElementById("fase-"+id);
+
   if(!c||!f||!e||!fase)return alert("Não foi possível encontrar os campos.");
   if(c.value===""||f.value==="")return alert("Preenche os dois resultados.");
+
   const pc=Number(c.value),pf=Number(f.value),estado=e.value,faseId=Number(fase.value);
-  if(!Number.isInteger(pc)||!Number.isInteger(pf)||pc<0||pf<0)return alert("Os resultados devem ser inteiros e não negativos.");
+  if(!Number.isInteger(pc)||!Number.isInteger(pf)||pc<0||pf<0)
+    return alert("Os resultados devem ser inteiros e não negativos.");
   if(!IDS_FASES.includes(faseId))return alert("Selecciona uma fase válida.");
+
   const jogoAtual=jogosCache.find(j=>Number(j.id)===Number(id));
+
   if(faseId===6&&jogoAtual){
-    const ec=equipasCache.find(x=>Number(x.id)===Number(jogoAtual.equipa_casa_id)),ef=equipasCache.find(x=>Number(x.id)===Number(jogoAtual.equipa_fora_id));
-    if(!ec||!ef||String(ec.grupo||"").toUpperCase()!==String(ef.grupo||"").toUpperCase())return alert("A fase de grupos só permite jogos entre equipas do mesmo grupo.");
+    const ec=equipasCache.find(x=>Number(x.id)===Number(jogoAtual.equipa_casa_id));
+    const ef=equipasCache.find(x=>Number(x.id)===Number(jogoAtual.equipa_fora_id));
+    if(!ec||!ef||String(ec.grupo||"").toUpperCase()!==String(ef.grupo||"").toUpperCase())
+      return alert("A fase de grupos só permite jogos entre equipas do mesmo grupo.");
   }
-  const {data,error}=await clienteSupabase.from("jogos").update({pontos_casa:pc,pontos_fora:pf,estado,fase_id:faseId}).eq("id",id).select().single();
+
+  const {data,error}=await clienteSupabase.from("jogos")
+    .update({pontos_casa:pc,pontos_fora:pf,estado,fase_id:faseId})
+    .eq("id",id).select().single();
+
   if(error)return alert("Erro ao guardar alterações:\n\n"+error.message);
+
   const r=await recalcularClassificacao();
-  if(!r.ok){alert("Jogo actualizado, mas classificação não recalculada:\n"+r.error);await carregarDados();return;}
-  alert("✅ Alterações guardadas!\n"+nomeEquipaPorId(data.equipa_casa_id)+" "+data.pontos_casa+" × "+data.pontos_fora+" "+nomeEquipaPorId(data.equipa_fora_id)+"\nFase: "+obterNomeFase(data.fase_id)+"\nEstado: "+data.estado+"\nClassificação recalculada.");
+  if(!r.ok){
+    alert("Jogo actualizado, mas classificação não recalculada:\n"+r.error);
+    await carregarDados();
+    return;
+  }
+
+  alert("✅ Alterações guardadas!\n"+
+    nomeEquipaPorId(data.equipa_casa_id)+" "+data.pontos_casa+" × "+
+    data.pontos_fora+" "+nomeEquipaPorId(data.equipa_fora_id)+
+    "\nFase: "+obterNomeFase(data.fase_id)+
+    "\nEstado: "+data.estado+"\nClassificação recalculada.");
+
   await carregarDados();
 }
-function nomeEquipaPorId(id){const e=equipasCache.find(x=>Number(x.id)===Number(id));return e?e.nome:"Equipa";}
+
+function nomeEquipaPorId(id){
+  const e=equipasCache.find(x=>Number(x.id)===Number(id));
+  return e?e.nome:"Equipa";
+}
+
 async function apagarJogo(id){
   if(!confirm("Tens a certeza que queres apagar este jogo? A classificação será recalculada."))return;
+
   const {error}=await clienteSupabase.from("jogos").delete().eq("id",id);
   if(error)return alert("Erro ao apagar jogo:\n\n"+error.message);
-  const r=await recalcularClassificacao();alert(r.ok?"✅ Jogo apagado. Classificação recalculada.":"Jogo apagado, mas classificação não actualizada:\n"+r.error);
+
+  const r=await recalcularClassificacao();
+  alert(r.ok?"✅ Jogo apagado. Classificação recalculada.":"Jogo apagado, mas classificação não actualizada:\n"+r.error);
   await carregarDados();
 }
 
@@ -385,19 +712,33 @@ async function apagarJogo(id){
 // APURAMENTO: PRÉ-VISUALIZAÇÃO E FECHO
 // =======================================
 function estatisticasEquipa(e,classe){
-  return{ id:Number(e.id),nome:e.nome,pontos:classe.pontos,marcados:classe.marcados,sofridos:classe.sofridos,saldo:classe.marcados-classe.sofridos };
+  return{
+    id:Number(e.id),nome:e.nome,pontos:classe.pontos,
+    marcados:classe.marcados,sofridos:classe.sofridos,
+    saldo:classe.marcados-classe.sofridos
+  };
 }
 function compararClassificacao(a,b){
-  return b.pontos-a.pontos||b.saldo-a.saldo||b.marcados-a.marcados||a.sofridos-b.sofridos;
+  return b.pontos-a.pontos||b.saldo-a.saldo||
+    b.marcados-a.marcados||a.sofridos-b.sofridos;
 }
 function empateLinhaApuramento(a,b){
-  return !!a&&!!b&&a.pontos===b.pontos&&a.saldo===b.saldo&&a.marcados===b.marcados&&a.sofridos===b.sofridos;
+  return !!a&&!!b&&a.pontos===b.pontos&&a.saldo===b.saldo&&
+    a.marcados===b.marcados&&a.sofridos===b.sofridos;
 }
 
 async function carregarApuramentoGrupos(){
-  const lista=document.getElementById("listaApuramentoGrupos"),botao=document.getElementById("btnConsultarApuramento");
-  if(!clienteSupabase){lista.innerHTML='<p class="mensagem erro">Supabase não está configurado.</p>';return;}
-  botao.disabled=true;botao.textContent="🔄 A consultar...";lista.innerHTML='<p class="vazio">A consultar classificação...</p>';
+  const lista=document.getElementById("listaApuramentoGrupos");
+  const botao=document.getElementById("btnConsultarApuramento");
+
+  if(!clienteSupabase){
+    lista.innerHTML='<p class="mensagem erro">Supabase não está configurado.</p>';
+    return;
+  }
+
+  botao.disabled=true;
+  botao.textContent="🔄 A consultar...";
+  lista.innerHTML='<p class="vazio">A consultar classificação...</p>';
 
   try{
     const [re,rc,ra]=await Promise.all([
@@ -410,8 +751,6 @@ async function carregarApuramentoGrupos(){
     if(rc.error)throw rc.error;
     if(ra.error)throw ra.error;
 
-    // CORRECÇÃO: sincronizar os caches com os dados acabados de consultar.
-    // O ranking automático passa a utilizar a classificação actual.
     equipasCache=re.data||[];
     window.__classificacaoApuramento=rc.data||[];
     apuramentosCache=ra.data||[];
@@ -522,10 +861,10 @@ async function fecharGrupo(grupo,modo){
     if(!primeiro||!segundo)return alert("Selecciona as duas equipas apuradas.");
     if(primeiro===segundo)return alert("As duas equipas não podem ser iguais.");
   }else{
-    // Utiliza o cache sincronizado pela consulta mais recente.
     const ranking=obterRankingGrupo(grupo);
     if(ranking.length<2)return alert("O grupo precisa de pelo menos duas equipas.");
-    if(ranking.length>=3&&empateLinhaApuramento(ranking[1],ranking[2]))return alert("Empate na linha de apuramento. Usa o modo manual.");
+    if(ranking.length>=3&&empateLinhaApuramento(ranking[1],ranking[2]))
+      return alert("Empate na linha de apuramento. Usa o modo manual.");
     primeiro=ranking[0].id;
     segundo=ranking[1].id;
   }
@@ -565,12 +904,8 @@ function obterRankingGrupo(grupo){
     const marcados=Number(c.pontos_marcados||0);
     const sofridos=Number(c.pontos_sofridos||0);
     return{
-      id:Number(e.id),
-      nome:e.nome,
-      pontos:Number(c.pontos||0),
-      marcados,
-      sofridos,
-      saldo:marcados-sofridos
+      id:Number(e.id),nome:e.nome,pontos:Number(c.pontos||0),
+      marcados,sofridos,saldo:marcados-sofridos
     };
   }).sort(compararClassificacao);
 }
@@ -728,6 +1063,29 @@ document.addEventListener("DOMContentLoaded",()=>{
     mostrarMensagem("🔴 Erro na configuração do Supabase.","erro");
     return;
   }
+
+  // Eventos dos filtros: actualizam a lista sem novo pedido ao Supabase.
+  ["pesquisaJogos","filtroFaseJogos","filtroGrupoJogos","filtroEstadoJogos"]
+    .forEach(id=>{
+      const elemento=document.getElementById(id);
+      elemento.addEventListener(id==="pesquisaJogos"?"input":"change",aplicarFiltrosJogos);
+    });
+
+  document.getElementById("faseJogo").addEventListener("change",atualizarCamposSelecaoJogo);
+  document.getElementById("grupoFiltroJogo").addEventListener("change",atualizarSelectsEquipas);
+
+  document.getElementById("equipaCasa").addEventListener("change",()=>{
+    const faseId=Number(document.getElementById("faseJogo").value);
+    if(faseId!==6)return;
+
+    const casaId=document.getElementById("equipaCasa").value;
+    const equipa=equipasCache.find(e=>Number(e.id)===Number(casaId));
+    if(!equipa)return;
+
+    document.getElementById("grupoFiltroJogo").value=String(equipa.grupo||"").toUpperCase();
+    atualizarSelectsEquipas();
+    document.getElementById("equipaCasa").value=casaId;
+  });
 
   document.getElementById("formLogin").addEventListener("submit",entrarNoPainel);
   verificarAdministrador();
