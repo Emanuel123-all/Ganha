@@ -1,67 +1,790 @@
+
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Painel Administrativo | Interclasse 2026/2027</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <style>
 :root{--fundo:#f1f5f9;--cartao:#fff;--primaria:#0f172a;--azul:#2563eb;--verde:#15803d;--vermelho:#dc2626;--texto:#1e293b;--secundario:#64748b;--borda:#e2e8f0;--raio:16px;--sombra:0 5px 20px rgba(15,23,42,.06)}
-*{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--texto);font-family:Arial,sans-serif;line-height:1.5}header{background:linear-gradient(135deg,#0f172a,#172554);color:#fff;padding:25px 18px;border-bottom:4px solid var(--azul)}.cabecalho,.container{width:min(94%,1100px);margin:auto}header h1{margin:0;font-size:clamp(24px,5vw,34px)}header p{margin:8px 0 0;color:#cbd5e1}.container{margin:22px auto}.caixa{background:var(--cartao);padding:22px;margin-bottom:18px;border:1px solid var(--borda);border-radius:var(--raio);box-shadow:var(--sombra)}.caixa h2{margin:0 0 14px;color:var(--primaria);font-size:21px}.subtitulo{color:var(--secundario);margin-top:-7px;margin-bottom:16px}input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:var(--texto);font-size:15px}label{display:block;margin-top:11px;font-weight:700;font-size:14px}button{border:0;border-radius:10px;padding:11px 15px;margin:5px 3px;cursor:pointer;color:#fff;font-weight:700;font-size:14px}button:disabled{opacity:.5;cursor:not-allowed}.btn-principal{background:var(--primaria)}.btn-verde{background:var(--verde)}.btn-vermelho{background:var(--vermelho)}.btn-azul{background:var(--azul)}.mensagem{padding:13px 15px;margin-bottom:18px;border-radius:12px;text-align:center;font-weight:700;background:#e2e8f0;overflow-wrap:anywhere}.sucesso{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}.erro{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}.info{padding:13px;margin-top:12px;background:#f1f5f9;border-radius:10px;font-size:14px;color:#334155}.linha{display:grid;grid-template-columns:1fr 1fr;gap:13px}.jogo{padding:18px;margin:13px 0;border:1px solid var(--borda);border-radius:14px;background:#f8fafc}.resultado{display:flex;align-items:center;gap:10px;margin:12px 0}.resultado input{width:80px;text-align:center;font-size:21px;font-weight:700}.vazio{text-align:center;color:var(--secundario);padding:20px 10px}.titulo-fase{background:#e2e8f0;padding:11px 14px;border-radius:10px;margin:22px 0 12px;color:var(--primaria)}.estado{display:inline-block;padding:5px 10px;border-radius:20px;background:#e2e8f0;color:#334155;font-size:12px;margin-top:8px;font-weight:700}#areaLogin{max-width:450px;margin:30px auto}#areaLogin[hidden],#painelAdmin[hidden]{display:none!important}#utilizadorAdmin{overflow-wrap:anywhere;color:var(--secundario)}#btnSair{background:var(--vermelho)}.equipa{padding:15px 0;border-bottom:1px solid var(--borda)}.badge{display:inline-block;padding:6px 10px;border-radius:30px;font-size:12px;font-weight:700}.badge-aberto{background:#dcfce7;color:#166534}.badge-fechado{background:#dbeafe;color:#1d4ed8}.badge-alerta{background:#fef3c7;color:#92400e}.classificacao-equipa{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--borda)}.posicao{min-width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:#e2e8f0;font-weight:800}.posicao-apurada{background:#dbeafe;color:#1d4ed8}.equipa-dados{flex:1;min-width:0}.equipa-dados strong{display:block;overflow-wrap:anywhere}.estatisticas{font-size:13px;color:#64748b;margin-top:4px}.rodape{text-align:center;color:#94a3b8;font-size:12px;padding:20px}.navegacao{display:flex;gap:7px;overflow-x:auto;padding:8px;margin:0 0 18px;background:#fff;border:1px solid var(--borda);border-radius:14px;position:sticky;top:5px;z-index:5}.tab{flex:1;min-width:max-content;background:transparent;color:#475569;border:1px solid transparent;margin:0;padding:12px}.tab.ativa{background:#dbeafe;color:#1d4ed8;border-color:#bfdbfe}.secao-painel{display:none}.secao-painel.ativa{display:block}.resumo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.resumo{background:#f8fafc;border:1px solid var(--borda);border-radius:13px;padding:16px}.resumo strong{display:block;font-size:25px;color:var(--primaria)}.resumo span{font-size:13px;color:var(--secundario)}.grupo-titulo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.campo-manual{display:none}.campo-manual.ativo{display:block}.botoes-apuramento{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.filtros-jogos{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:15px 0;padding:14px;background:#f8fafc;border:1px solid var(--borda);border-radius:12px}.filtros-jogos input,.filtros-jogos select{margin:0}.contador-filtros{font-size:13px;color:var(--secundario);margin:8px 0}.grupo-selecao{padding:12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;margin:10px 0}.grupo-selecao p{margin:0;font-size:13px;color:#1e40af}.campo-eliminatoria{border:1px solid #bfdbfe;background:#eff6ff;border-radius:10px;padding:12px;margin:12px 0}.campo-eliminatoria .linha{gap:8px}.campo-eliminatoria small{color:#1e40af}@media(max-width:800px){.filtros-jogos{grid-template-columns:1fr 1fr}}@media(max-width:650px){.linha{grid-template-columns:1fr;gap:4px}.caixa{padding:17px}.resultado input{width:70px}.resumo-grid{grid-template-columns:1fr 1fr}.navegacao{top:0;border-radius:0;margin-left:-3.2%;width:106.4%}.tab{padding:10px 12px}.filtros-jogos{grid-template-columns:1fr}}
-</style></head>
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font-family:Arial,sans-serif;line-height:1.5}
+header{background:linear-gradient(135deg,#0f172a,#172554);color:#fff;padding:25px 18px;border-bottom:4px solid var(--azul)}
+.cabecalho,.container{width:min(94%,1100px);margin:auto}
+header h1{margin:0;font-size:clamp(24px,5vw,34px)}
+header p{margin:8px 0 0;color:#cbd5e1}
+.container{margin:22px auto}
+.caixa{background:var(--cartao);padding:22px;margin-bottom:18px;border:1px solid var(--borda);border-radius:var(--raio);box-shadow:var(--sombra)}
+.caixa h2{margin:0 0 14px;color:var(--primaria);font-size:21px}
+.subtitulo{color:var(--secundario);margin-top:-7px;margin-bottom:16px}
+input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:var(--texto);font-size:15px}
+label{display:block;margin-top:11px;font-weight:700;font-size:14px}
+button{border:0;border-radius:10px;padding:11px 15px;margin:5px 3px;cursor:pointer;color:#fff;font-weight:700;font-size:14px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.btn-principal{background:var(--primaria)}
+.btn-verde{background:var(--verde)}
+.btn-vermelho{background:var(--vermelho)}
+.btn-azul{background:var(--azul)}
+.mensagem{padding:13px 15px;margin-bottom:18px;border-radius:12px;text-align:center;font-weight:700;background:#e2e8f0;overflow-wrap:anywhere}
+.sucesso{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
+.erro{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+.info{padding:13px;margin-top:12px;background:#f1f5f9;border-radius:10px;font-size:14px;color:#334155}
+.linha{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.jogo{padding:18px;margin:13px 0;border:1px solid var(--borda);border-radius:14px;background:#f8fafc}
+.resultado{display:flex;align-items:center;gap:10px;margin:12px 0}
+.resultado input{width:80px;text-align:center;font-size:21px;font-weight:700}
+.vazio{text-align:center;color:var(--secundario);padding:20px 10px}
+.titulo-fase{background:#e2e8f0;padding:11px 14px;border-radius:10px;margin:22px 0 12px;color:var(--primaria)}
+.estado{display:inline-block;padding:5px 10px;border-radius:20px;background:#e2e8f0;color:#334155;font-size:12px;margin-top:8px;font-weight:700}
+#areaLogin{max-width:450px;margin:30px auto}
+#areaLogin[hidden],#painelAdmin[hidden]{display:none!important}
+#utilizadorAdmin{overflow-wrap:anywhere;color:var(--secundario)}
+#btnSair{background:var(--vermelho)}
+.equipa{padding:15px 0;border-bottom:1px solid var(--borda)}
+.badge{display:inline-block;padding:6px 10px;border-radius:30px;font-size:12px;font-weight:700}
+.badge-aberto{background:#dcfce7;color:#166534}
+.badge-fechado{background:#dbeafe;color:#1d4ed8}
+.badge-alerta{background:#fef3c7;color:#92400e}
+.classificacao-equipa{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--borda)}
+.posicao{min-width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:#e2e8f0;font-weight:800}
+.posicao-apurada{background:#dbeafe;color:#1d4ed8}
+.equipa-dados{flex:1;min-width:0}
+.equipa-dados strong{display:block;overflow-wrap:anywhere}
+.estatisticas{font-size:13px;color:#64748b;margin-top:4px}
+.rodape{text-align:center;color:#94a3b8;font-size:12px;padding:20px}
+.navegacao{display:flex;gap:7px;overflow-x:auto;padding:8px;margin:0 0 18px;background:#fff;border:1px solid var(--borda);border-radius:14px;position:sticky;top:5px;z-index:5}
+.tab{flex:1;min-width:max-content;background:transparent;color:#475569;border:1px solid transparent;margin:0;padding:12px}
+.tab.ativa{background:#dbeafe;color:#1d4ed8;border-color:#bfdbfe}
+.secao-painel{display:none}
+.secao-painel.ativa{display:block}
+.resumo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.resumo{background:#f8fafc;border:1px solid var(--borda);border-radius:13px;padding:16px}
+.resumo strong{display:block;font-size:25px;color:var(--primaria)}
+.resumo span{font-size:13px;color:var(--secundario)}
+.grupo-titulo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.campo-manual{display:none}
+.campo-manual.ativo{display:block}
+.botoes-apuramento{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.filtros-jogos{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:15px 0;padding:14px;background:#f8fafc;border:1px solid var(--borda);border-radius:12px}
+.filtros-jogos input,.filtros-jogos select{margin:0}
+.contador-filtros{font-size:13px;color:var(--secundario);margin:8px 0}
+.grupo-selecao{padding:12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;margin:10px 0}
+.grupo-selecao p{margin:0;font-size:13px;color:#1e40af}
+.campo-eliminatoria{border:1px solid #bfdbfe;background:#eff6ff;border-radius:10px;padding:12px;margin:12px 0}
+.campo-eliminatoria .linha{gap:8px}
+.campo-eliminatoria small{color:#1e40af}
+@media(max-width:800px){.filtros-jogos{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){
+.linha{grid-template-columns:1fr;gap:4px}
+.caixa{padding:17px}
+.resultado input{width:70px}
+.resumo-grid{grid-template-columns:1fr 1fr}
+.navegacao{top:0;border-radius:0;margin-left:-3.2%;width:106.4%}
+.tab{padding:10px 12px}
+.filtros-jogos{grid-template-columns:1fr}
+}
+</style>
+</head>
 <body>
-<header><div class="cabecalho"><h1>🏆 Painel Administrativo</h1><p>Interclasse 2026/2027 · Colégio Pomba D'Amizade</p></div></header>
-<main class="container"><div id="mensagem" class="mensagem">🔄 A ligar ao Supabase...</div>
-<section id="areaLogin" class="caixa" hidden><h2>🔐 Acesso administrativo</h2><p class="subtitulo">Entra com a tua conta autorizada do Interclasse.</p><form id="formLogin"><label>E-mail</label><input type="email" id="emailLogin" autocomplete="username" required><label>Palavra-passe</label><input type="password" id="senhaLogin" autocomplete="current-password" required><button class="btn-principal" id="btnEntrar">🔓 Entrar no painel</button></form></section>
-<div id="painelAdmin" hidden><section class="caixa"><div class="grupo-titulo"><div><h2>👤 Sessão administrativa</h2><p id="utilizadorAdmin"></p></div><button id="btnSair" onclick="terminarSessao()">🚪 Terminar sessão</button></div></section>
-<nav class="navegacao"><button class="tab ativa" data-tab="inicio">🏠 Visão geral</button><button class="tab" data-tab="equipas">👥 Equipas</button><button class="tab" data-tab="jogos">⚽ Jogos</button><button class="tab" data-tab="apuramento">🏁 Apuramento</button></nav>
-<section class="secao-painel ativa" id="tab-inicio"><div class="caixa"><h2>📊 Resumo do Interclasse</h2><div class="resumo-grid"><div class="resumo"><strong id="totalEquipas">—</strong><span>Equipas</span></div><div class="resumo"><strong id="totalJogos">—</strong><span>Jogos</span></div><div class="resumo"><strong id="totalTerminados">—</strong><span>Terminados</span></div><div class="resumo"><strong id="totalGruposFechados">—</strong><span>Grupos fechados</span></div></div><div class="info">O painel público não é alterado. Fechar apuramentos exige confirmação explícita.</div><button class="btn-principal" onclick="carregarDados()">🔄 Actualizar painel</button></div></section>
-<section class="secao-painel" id="tab-equipas"><div class="caixa"><h2>➕ Adicionar equipa</h2><input id="nomeEquipa" placeholder="Nome da equipa"><input id="grupoEquipa" placeholder="Grupo (A, B, C ou D)"><button class="btn-verde" onclick="adicionarEquipa()">Adicionar equipa</button></div><div class="caixa"><h2>👥 Equipas inscritas</h2><div id="listaEquipas">A carregar...</div></div></section>
-<section class="secao-painel" id="tab-jogos"><div class="caixa"><h2>➕ Criar jogo</h2><label>Fase</label><select id="faseJogo"><option value="6">Fase de grupos</option></select><div id="blocoGrupoJogo" class="grupo-selecao"><label>Grupo</label><select id="grupoFiltroJogo"><option value="">Seleccionar grupo</option></select><p>Na fase de grupos, apenas equipas deste grupo.</p></div><div class="linha"><div><label>Casa</label><select id="equipaCasa"></select></div><div><label>Visitante</label><select id="equipaFora"></select></div></div><div class="linha"><div><label>Data</label><input type="date" id="dataJogo"></div><div><label>Hora</label><input type="time" id="horaJogo"></div></div><input id="localJogo" placeholder="Local do jogo"><button class="btn-azul" onclick="adicionarJogo()">➕ Criar jogo</button></div>
-<div class="caixa"><h2>📅 Jogos e resultados</h2><div class="filtros-jogos"><div><label>Pesquisar equipa</label><input type="search" id="pesquisaJogos" placeholder="Nome da equipa"></div><div><label>Fase</label><select id="filtroFaseJogos"><option value="">Todas</option></select></div><div><label>Grupo</label><select id="filtroGrupoJogos"><option value="">Todos</option></select></div><div><label>Estado</label><select id="filtroEstadoJogos"><option value="">Todos</option><option value="agendado">Agendado</option><option value="em_andamento">Em andamento</option><option value="terminado">Terminado</option></select></div></div><p id="contadorJogosFiltrados" class="contador-filtros"></p><div id="listaJogos">A carregar...</div></div></section>
-<section class="secao-painel" id="tab-apuramento"><div class="caixa"><h2>🏁 Apuramento dos grupos</h2><p class="subtitulo">Pré-visualização e fechamento automático ou manual, grupo a grupo.</p><div class="info"><b>Critérios:</b> pontos, saldo, golos marcados e sofridos. O painel não fecha grupos sozinho.</div><button class="btn-azul" id="btnConsultarApuramento" onclick="carregarApuramentoGrupos()">🔄 Consultar apuramento</button><div id="listaApuramentoGrupos"><p class="vazio">Consulta para carregar.</p></div></div></section></div></main><footer class="rodape">Interclasse 2026/2027 · Painel de administração</footer>
+<header>
+<div class="cabecalho">
+<h1>🏆 Painel Administrativo</h1>
+<p>Interclasse 2026/2027 · Colégio Pomba D'Amizade</p>
+</div>
+</header>
+
+<main class="container">
+<div id="mensagem" class="mensagem">🔄 A ligar ao Supabase...</div>
+
+<section id="areaLogin" class="caixa" hidden>
+<h2>🔐 Acesso administrativo</h2>
+<p class="subtitulo">Entra com a tua conta autorizada do Interclasse.</p>
+<form id="formLogin">
+<label>E-mail</label>
+<input type="email" id="emailLogin" autocomplete="username" required>
+<label>Palavra-passe</label>
+<input type="password" id="senhaLogin" autocomplete="current-password" required>
+<button class="btn-principal" id="btnEntrar">🔓 Entrar no painel</button>
+</form>
+</section>
+
+<div id="painelAdmin" hidden>
+<section class="caixa">
+<div class="grupo-titulo">
+<div>
+<h2>👤 Sessão administrativa</h2>
+<p id="utilizadorAdmin"></p>
+</div>
+<button id="btnSair" onclick="terminarSessao()">🚪 Terminar sessão</button>
+</div>
+</section>
+
+<nav class="navegacao">
+<button class="tab ativa" data-tab="inicio">🏠 Visão geral</button>
+<button class="tab" data-tab="equipas">👥 Equipas</button>
+<button class="tab" data-tab="jogos">⚽ Jogos</button>
+<button class="tab" data-tab="apuramento">🏁 Apuramento</button>
+</nav>
+
+<section class="secao-painel ativa" id="tab-inicio">
+<div class="caixa">
+<h2>📊 Resumo do Interclasse</h2>
+<div class="resumo-grid">
+<div class="resumo"><strong id="totalEquipas">—</strong><span>Equipas</span></div>
+<div class="resumo"><strong id="totalJogos">—</strong><span>Jogos</span></div>
+<div class="resumo"><strong id="totalTerminados">—</strong><span>Terminados</span></div>
+<div class="resumo"><strong id="totalGruposFechados">—</strong><span>Grupos fechados</span></div>
+</div>
+<div class="info">O painel público não é alterado. Fechar apuramentos exige confirmação explícita.</div>
+<button class="btn-principal" onclick="carregarDados()">🔄 Actualizar painel</button>
+</div>
+</section>
+
+<section class="secao-painel" id="tab-equipas">
+<div class="caixa">
+<h2>➕ Adicionar equipa</h2>
+<input id="nomeEquipa" placeholder="Nome da equipa">
+<input id="grupoEquipa" placeholder="Grupo (A, B, C ou D)">
+<button class="btn-verde" onclick="adicionarEquipa()">Adicionar equipa</button>
+</div>
+<div class="caixa">
+<h2>👥 Equipas inscritas</h2>
+<div id="listaEquipas">A carregar...</div>
+</div>
+</section>
+
+<section class="secao-painel" id="tab-jogos">
+<div class="caixa">
+<h2>➕ Criar jogo</h2>
+<label>Fase</label>
+<select id="faseJogo"><option value="6">Fase de grupos</option></select>
+
+<div id="blocoGrupoJogo" class="grupo-selecao">
+<label>Grupo</label>
+<select id="grupoFiltroJogo">
+<option value="">Seleccionar grupo</option>
+</select>
+<p>Na fase de grupos, apenas equipas deste grupo.</p>
+</div>
+
+<!-- Aviso separado: nunca substitui nem remove o campo do grupo -->
+<div id="avisoEquipasFase" class="info" hidden></div>
+
+<div class="linha">
+<div><label>Casa</label><select id="equipaCasa"></select></div>
+<div><label>Visitante</label><select id="equipaFora"></select></div>
+</div>
+<div class="linha">
+<div><label>Data</label><input type="date" id="dataJogo"></div>
+<div><label>Hora</label><input type="time" id="horaJogo"></div>
+</div>
+<input id="localJogo" placeholder="Local do jogo">
+<button class="btn-azul" onclick="adicionarJogo()">➕ Criar jogo</button>
+</div>
+
+<div class="caixa">
+<h2>📅 Jogos e resultados</h2>
+<div class="filtros-jogos">
+<div><label>Pesquisar equipa</label><input type="search" id="pesquisaJogos" placeholder="Nome da equipa"></div>
+<div><label>Fase</label><select id="filtroFaseJogos"><option value="">Todas</option></select></div>
+<div><label>Grupo</label><select id="filtroGrupoJogos"><option value="">Todos</option></select></div>
+<div>
+<label>Estado</label>
+<select id="filtroEstadoJogos">
+<option value="">Todos</option>
+<option value="agendado">Agendado</option>
+<option value="em_andamento">Em andamento</option>
+<option value="terminado">Terminado</option>
+</select>
+</div>
+</div>
+<p id="contadorJogosFiltrados" class="contador-filtros"></p>
+<div id="listaJogos">A carregar...</div>
+</div>
+</section>
+
+<section class="secao-painel" id="tab-apuramento">
+<div class="caixa">
+<h2>🏁 Apuramento dos grupos</h2>
+<p class="subtitulo">Pré-visualização e fechamento automático ou manual, grupo a grupo.</p>
+<div class="info"><b>Critérios:</b> pontos, saldo, golos marcados e sofridos. O painel não fecha grupos sozinho.</div>
+<button class="btn-azul" id="btnConsultarApuramento" onclick="carregarApuramentoGrupos()">🔄 Consultar apuramento</button>
+<div id="listaApuramentoGrupos"><p class="vazio">Consulta para carregar.</p></div>
+</div>
+</section>
+</div>
+</main>
+
+<footer class="rodape">Interclasse 2026/2027 · Painel de administração</footer>
+
 <script>
 let clienteSupabase=null,equipasCache=[],fasesCache=[],jogosCache=[],apuramentosCache=[],classificacaoCache=[];
-const IDS_FASES=[6,7,8,9],NOMES_FASES={6:"Fase de grupos",7:"Quartos de final",8:"Semifinais",9:"Final"},GRUPOS=["A","B","C","D"];
-try{if(typeof SUPABASE_URL==="undefined"||typeof SUPABASE_ANON_KEY==="undefined")throw Error("Configuração Supabase ausente.");clienteSupabase=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY)}catch(e){mostrarMensagem("Erro de configuração: "+e.message,"erro")}
-function mostrarMensagem(t,tipo=""){let x=document.getElementById("mensagem");x.textContent=t;x.className="mensagem "+tipo}
-function escaparHTML(t){return t==null?"":String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
-function nomeEquipaPorId(id){return equipasCache.find(x=>+x.id===+id)?.nome||"Equipa"}
-function mudarSeparador(n){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("ativa",b.dataset.tab===n));document.querySelectorAll(".secao-painel").forEach(s=>s.classList.toggle("ativa",s.id==="tab-"+n));if(n==="apuramento")carregarApuramentoGrupos()}
+
+const IDS_FASES=[6,7,8,9],
+NOMES_FASES={6:"Fase de grupos",7:"Quartos de final",8:"Semifinais",9:"Final"},
+GRUPOS=["A","B","C","D"];
+
+try{
+if(typeof SUPABASE_URL==="undefined"||typeof SUPABASE_ANON_KEY==="undefined")throw Error("Configuração Supabase ausente.");
+clienteSupabase=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY)
+}catch(e){
+mostrarMensagem("Erro de configuração: "+e.message,"erro")
+}
+
+function mostrarMensagem(t,tipo=""){
+let x=document.getElementById("mensagem");
+x.textContent=t;
+x.className="mensagem "+tipo
+}
+
+function escaparHTML(t){
+return t==null?"":String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))
+}
+
+function nomeEquipaPorId(id){
+return equipasCache.find(x=>+x.id===+id)?.nome||"Equipa"
+}
+
+function mudarSeparador(n){
+document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("ativa",b.dataset.tab===n));
+document.querySelectorAll(".secao-painel").forEach(s=>s.classList.toggle("ativa",s.id==="tab-"+n));
+if(n==="apuramento")carregarApuramentoGrupos()
+}
+
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>mudarSeparador(b.dataset.tab)));
-async function carregarFases(){let r=await clienteSupabase.from("fases").select("id,nome,ordem").in("id",IDS_FASES).order("ordem");if(r.error)throw r.error;let m=new Map(r.data.map(f=>[+f.id,f]));if(IDS_FASES.some(id=>!m.has(id)))throw Error("Fases 6, 7, 8 e 9 precisam existir.");fasesCache=IDS_FASES.map(id=>m.get(id));let s=document.getElementById("faseJogo");s.innerHTML=fasesCache.map(f=>`<option value="${f.id}">${escaparHTML(f.nome)}</option>`).join("");document.getElementById("filtroFaseJogos").innerHTML='<option value="">Todas as fases</option>'+fasesCache.map(f=>`<option value="${f.id}">${escaparHTML(f.nome)}</option>`).join("");}
-function obterNomeFase(id){return fasesCache.find(f=>+f.id===+id)?.nome||NOMES_FASES[id]||"Fase"}
-function obterNomeGrupoEquipa(id){return String(equipasCache.find(e=>+e.id===+id)?.grupo||"Sem grupo").toUpperCase()}
-function grupos(){return [...new Set([...GRUPOS,...equipasCache.map(e=>String(e.grupo||"").toUpperCase()).filter(Boolean)])].sort()}
-function selectGrupos(){let a=document.getElementById("grupoFiltroJogo"),v=a.value;a.innerHTML='<option value="">Seleccionar grupo</option>'+grupos().map(g=>`<option>${g}</option>`).join("");a.value=v;let b=document.getElementById("filtroGrupoJogos"),w=b.value;b.innerHTML='<option value="">Todos</option>'+grupos().map(g=>`<option>${g}</option>`).join("");b.value=w}
-async function carregarEquipas(){let r=await clienteSupabase.from("equipas").select("id,nome,grupo,cor").order("id");if(r.error)throw r.error;equipasCache=r.data||[];document.getElementById("listaEquipas").innerHTML=equipasCache.length?equipasCache.map(e=>`<div class="equipa"><b>${escaparHTML(e.nome)}</b><div class="info">Grupo ${escaparHTML(e.grupo||"-")} · ${escaparHTML(e.cor||"normal")}</div><button class="btn-vermelho" onclick="apagarEquipa(${+e.id})">Apagar</button></div>`).join():'<p class="vazio">Nenhuma equipa.</p>';selectGrupos();atualizarSelectsEquipas()}
-function vencedoresDaFase(fase){return jogosCache.filter(j=>+j.fase_id===fase&&j.estado==="terminado"&&j.vencedor_id).map(j=>+j.vencedor_id)}
-function apuradosGrupo(){return apuramentosCache.filter(a=>a.estado==="fechado").flatMap(a=>[a.primeiro_apurado_id,a.segundo_apurado_id].filter(Boolean).map(Number))}
-function elegiveis(fase){if(fase===6)return equipasCache;if(fase===7)return equipasCache.filter(e=>apuradosGrupo().includes(+e.id));if(fase===8)return equipasCache.filter(e=>vencedoresDaFase(7).includes(+e.id));if(fase===9)return equipasCache.filter(e=>vencedoresDaFase(8).includes(+e.id));return []}
-function atualizarSelectsEquipas(){let fase=+document.getElementById("faseJogo").value,g=document.getElementById("grupoFiltroJogo").value,bloco=document.getElementById("blocoGrupoJogo");bloco.style.display=fase===6?"block":"none";let list=elegiveis(fase);if(fase===6)list=list.filter(e=>!g||String(e.grupo||"").toUpperCase()===g);const opts='<option value="">Seleccionar equipa</option>'+list.map(e=>`<option value="${e.id}">${escaparHTML(e.nome)} · ${escaparHTML(e.grupo||"Sem grupo")}</option>`).join();["equipaCasa","equipaFora"].forEach(id=>document.getElementById(id).innerHTML=opts);if(fase>6&&!list.length)bloco.innerHTML=`<p>Fase ${fase}: ainda não há equipas elegíveis. Fecha o apuramento anterior ou regista os vencedores.</p>`}
-async function adicionarEquipa(){let nome=document.getElementById("nomeEquipa").value.trim(),grupo=document.getElementById("grupoEquipa").value.trim().toUpperCase();if(!nome)return alert("Escreve o nome.");if(grupo&&!GRUPOS.includes(grupo))return alert("Grupo deve ser A, B, C ou D.");let r=await clienteSupabase.from("equipas").insert({nome,grupo:grupo||null,cor:"normal"});if(r.error)return alert(r.error.message);document.getElementById("nomeEquipa").value="";document.getElementById("grupoEquipa").value="";await carregarDados()}
-async function apagarEquipa(id){if(!confirm("Apagar equipa? Pode afectar jogos/classificação."))return;let r=await clienteSupabase.from("equipas").delete().eq("id",id);if(r.error)return alert(r.error.message);await recalcularClassificacao();await carregarDados()}
-async function adicionarJogo(){let fase=+document.getElementById("faseJogo").value,c=+document.getElementById("equipaCasa").value,f=+document.getElementById("equipaFora").value,g=document.getElementById("grupoFiltroJogo").value;if(!c||!f||c===f)return alert("Selecciona duas equipas diferentes.");if(fase===6&&(!g||obterNomeGrupoEquipa(c)!==g||obterNomeGrupoEquipa(f)!==g))return alert("As duas equipas devem ser do grupo escolhido.");if(fase>6&&(!elegiveis(fase).some(e=>+e.id===c)||!elegiveis(fase).some(e=>+e.id===f)))return alert("Só podes seleccionar equipas qualificadas/vencedoras da fase anterior.");if(jogosCache.some(j=>+j.fase_id===fase&&((+j.equipa_casa_id===c&&+j.equipa_fora_id===f)||(+j.equipa_casa_id===f&&+j.equipa_fora_id===c))))return alert("Esta partida já existe nesta fase.");let r=await clienteSupabase.from("jogos").insert({fase_id:fase,equipa_casa_id:c,equipa_fora_id:f,data_jogo:document.getElementById("dataJogo").value||null,hora_jogo:document.getElementById("horaJogo").value||null,local:document.getElementById("localJogo").value.trim()||null,pontos_casa:0,pontos_fora:0,estado:"agendado"});if(r.error)return alert(r.error.message);alert("Jogo criado.");await carregarDados()}
-function aplicarFiltrosJogos(){let q=document.getElementById("pesquisaJogos").value.toLowerCase().trim(),fase=document.getElementById("filtroFaseJogos").value,g=document.getElementById("filtroGrupoJogos").value,estado=document.getElementById("filtroEstadoJogos").value;let arr=jogosCache.filter(j=>(!q||nomeEquipaPorId(j.equipa_casa_id).toLowerCase().includes(q)||nomeEquipaPorId(j.equipa_fora_id).toLowerCase().includes(q))&&(!fase||+j.fase_id===+fase)&&(!estado||j.estado===estado)&&(!g||obterNomeGrupoEquipa(j.equipa_casa_id)===g||obterNomeGrupoEquipa(j.equipa_fora_id)===g));renderizarJogos(arr)}
-function renderizarJogos(arr){let el=document.getElementById("listaJogos");el.innerHTML="";document.getElementById("contadorJogosFiltrados").textContent=`A mostrar ${arr.length} de ${jogosCache.length} jogo(s).`;if(!arr.length){el.innerHTML='<p class="vazio">Nenhum jogo encontrado.</p>';return}IDS_FASES.forEach(f=>{let group=arr.filter(j=>+j.fase_id===f);if(!group.length)return;let h=document.createElement("h3");h.className="titulo-fase";h.textContent=obterNomeFase(f);el.append(h);group.forEach(j=>cartaoJogo(j,el))})}
-function cartaoJogo(j,lista){let f=+j.fase_id,div=document.createElement("div");div.className="jogo";let opts=fasesCache.map(x=>`<option value="${x.id}" ${f===+x.id?"selected":""}>${escaparHTML(x.nome)}</option>`).join();let casa=nomeEquipaPorId(j.equipa_casa_id),fora=nomeEquipaPorId(j.equipa_fora_id);div.innerHTML=`<b>${escaparHTML(casa)} (${escaparHTML(obterNomeGrupoEquipa(j.equipa_casa_id))}) × ${escaparHTML(fora)} (${escaparHTML(obterNomeGrupoEquipa(j.equipa_fora_id))})</b><br><span class="estado">${escaparHTML(j.estado)}</span><div class="info">📅 ${escaparHTML(j.data_jogo||"-")} · ${escaparHTML(j.hora_jogo?.slice(0,5)||"-")}<br>📍 ${escaparHTML(j.local||"-")}</div><label>Fase</label><select id="fase-${j.id}">${opts}</select><label>Resultado regulamentar (40 min · 2×20)</label><div class="resultado"><input type="number" min="0" step="1" id="casa-${j.id}" value="${j.pontos_casa??0}"><b>×</b><input type="number" min="0" step="1" id="fora-${j.id}" value="${j.pontos_fora??0}"></div>${f>6?`<div class="campo-eliminatoria"><b>Desempate eliminatório — futsal</b><small>Prolongamento opcional conforme regulamento local (até 2×5 min). Os golos do prolongamento são adicionais.</small><div class="linha"><div><label>Golos ET casa</label><input type="number" min="0" id="etc-${j.id}" value="${j.prolongamento_casa??0}"></div><div><label>Golos ET visitante</label><input type="number" min="0" id="etf-${j.id}" value="${j.prolongamento_fora??0}"></div></div><small>Se continuar empatado, regista os penáltis. Penáltis não entram no resultado de golos.</small><div class="linha"><div><label>Penáltis casa</label><input type="number" min="0" id="pc-${j.id}" value="${j.penaltis_casa??""}"></div><div><label>Penáltis visitante</label><input type="number" min="0" id="pf-${j.id}" value="${j.penaltis_fora??""}"></div></div><div class="info">Vencedor actualmente: <b>${escaparHTML(j.vencedor_id?nomeEquipaPorId(j.vencedor_id):"Ainda não confirmado")}</b></div></div>`:""}<label>Estado</label><select id="estado-${j.id}"><option value="agendado" ${j.estado==="agendado"?"selected":""}>Agendado</option><option value="em_andamento" ${j.estado==="em_andamento"?"selected":""}>Em andamento</option><option value="terminado" ${j.estado==="terminado"?"selected":""}>Terminado</option></select><label>MVP (opcional)</label><input id="mvp-${j.id}" maxlength="100" value="${escaparHTML(j.mvp_nome||"")}" placeholder="Nome do MVP"><button class="btn-azul" onclick="guardarMVP(${+j.id})">Guardar MVP</button><button class="btn-verde" onclick="guardarResultado(${+j.id})">Guardar resultado</button><button class="btn-vermelho" onclick="apagarJogo(${+j.id})">Apagar jogo</button>`;lista.append(div)}
-async function carregarJogos(){let r=await clienteSupabase.from("jogos").select("id,fase_id,data_jogo,hora_jogo,local,pontos_casa,pontos_fora,estado,equipa_casa_id,equipa_fora_id,mvp_nome,prolongamento_casa,prolongamento_fora,penaltis_casa,penaltis_fora,vencedor_id").order("data_jogo").order("hora_jogo");if(r.error)throw r.error;jogosCache=r.data||[];aplicarFiltrosJogos();atualizarSelectsEquipas()}
-async function guardarMVP(id){let nome=document.getElementById("mvp-"+id).value.trim();let r=await clienteSupabase.from("jogos").update({mvp_nome:nome||null}).eq("id",id);if(r.error)return alert("Erro MVP: "+r.error.message);alert("MVP guardado.");await carregarJogos()}
-async function recalcularClassificacao(){let r=await clienteSupabase.rpc("recalcular_classificacao");return r.error?{ok:false,error:r.error.message}:{ok:true}}
-function vencedorEliminatoria(j,pc,pf,etc,etf,penC,penF,estado){if(estado!=="terminado")return null;if(pc!==pf)return Number(pc>pf?j.equipa_casa_id:j.equipa_fora_id);let totalC=pc+etc,totalF=pf+etf;if(totalC!==totalF)return Number(totalC>totalF?j.equipa_casa_id:j.equipa_fora_id);if(penC===null||penF===null)return {erro:"O jogo está empatado após resultado e prolongamento. Regista os penáltis para confirmar o vencedor."};if(penC===penF)return {erro:"O resultado dos penáltis não pode ficar empatado. Regista a série concluída e o vencedor."};return Number(penC>penF?j.equipa_casa_id:j.equipa_fora_id)}
-async function guardarResultado(id){let j=jogosCache.find(x=>+x.id===id),c=document.getElementById("casa-"+id),f=document.getElementById("fora-"+id),st=document.getElementById("estado-"+id),ph=document.getElementById("fase-"+id);if(!j||!c||!f||!st||!ph)return alert("Campos do jogo não encontrados.");if(c.value===""||f.value==="")return alert("Preenche os golos regulamentares.");let pc=Number(c.value),pf=Number(f.value),estado=st.value,fase=+ph.value;if(![pc,pf].every(n=>Number.isInteger(n)&&n>=0)||!IDS_FASES.includes(fase))return alert("Golos inteiros, não negativos, e fase válida.");if(fase===6&&obterNomeGrupoEquipa(j.equipa_casa_id)!==obterNomeGrupoEquipa(j.equipa_fora_id))return alert("Fase de grupos: as equipas devem ser do mesmo grupo.");let etc=0,etf=0,penC=null,penF=null,vencedor=null;if(fase>6){etc=Number(document.getElementById("etc-"+id).value||0);etf=Number(document.getElementById("etf-"+id).value||0);let a=document.getElementById("pc-"+id).value,b=document.getElementById("pf-"+id).value;penC=a===""?null:Number(a);penF=b===""?null:Number(b);if(![etc,etf].every(n=>Number.isInteger(n)&&n>=0)||[penC,penF].some(n=>n!==null&&(!Number.isInteger(n)||n<0)))return alert("ET e penáltis devem ser inteiros não negativos.");vencedor=vencedorEliminatoria(j,pc,pf,etc,etf,penC,penF,estado);if(vencedor?.erro)return alert(vencedor.erro)}let payload={pontos_casa:pc,pontos_fora:pf,estado,fase_id:fase,prolongamento_casa:fase>6?etc:null,prolongamento_fora:fase>6?etf:null,penaltis_casa:fase>6?penC:null,penaltis_fora:fase>6?penF:null,vencedor_id:fase>6?vencedor:null};let r=await clienteSupabase.from("jogos").update(payload).eq("id",id).select().single();if(r.error)return alert("Erro ao guardar: "+r.error.message);let cr=await recalcularClassificacao();if(!cr.ok)alert("Resultado salvo, mas classificação não recalculada: "+cr.error);else alert("Resultado guardado. "+(fase>6?"Vencedor: "+(vencedor?nomeEquipaPorId(vencedor):"por confirmar"):"Classificação recalculada."));await carregarDados()}
-async function apagarJogo(id){if(!confirm("Apagar jogo?"))return;let r=await clienteSupabase.from("jogos").delete().eq("id",id);if(r.error)return alert(r.error.message);await recalcularClassificacao();await carregarDados()}
-function comparar(a,b){return b.pontos-a.pontos||b.saldo-a.saldo||b.marcados-a.marcados||a.sofridos-b.sofridos}
-function empate(a,b){return a&&b&&a.pontos===b.pontos&&a.saldo===b.saldo&&a.marcados===b.marcados&&a.sofridos===b.sofridos}
-function ranking(grupo){let eq=equipasCache.filter(e=>String(e.grupo||"").toUpperCase()===grupo);return eq.map(e=>{let c=classificacaoCache.find(x=>+x.equipa_id===+e.id)||{},m=+c.pontos_marcados||0,s=+c.pontos_sofridos||0;return{id:+e.id,nome:e.nome,pontos:+c.pontos||0,marcados:m,sofridos:s,saldo:m-s}}).sort(comparar)}
-async function carregarApuramentoGrupos(){let lista=document.getElementById("listaApuramentoGrupos"),btn=document.getElementById("btnConsultarApuramento");btn.disabled=true;try{let [a,b,c]=await Promise.all([clienteSupabase.from("equipas").select("id,nome,grupo").order("nome"),clienteSupabase.from("classificacao").select("equipa_id,pontos,pontos_marcados,pontos_sofridos"),clienteSupabase.from("apuramento_grupos").select("grupo,modo_fechamento,estado,primeiro_apurado_id,segundo_apurado_id").order("grupo")]);if(a.error||b.error||c.error)throw a.error||b.error||c.error;equipasCache=a.data||[];classificacaoCache=b.data||[];apuramentosCache=c.data||[];lista.innerHTML="";GRUPOS.forEach(g=>{let arr=ranking(g),ap=apuramentosCache.find(x=>x.grupo===g),closed=ap?.estado==="fechado",tie=arr.length>=3&&empate(arr[1],arr[2]),d=document.createElement("div");d.className="jogo";let html=`<div class="grupo-titulo"><h3>Grupo ${g}</h3><span class="badge ${closed?"badge-fechado":"badge-aberto"}">${closed?"Fechado":"Aberto"}</span></div><p>Modo: ${escaparHTML(ap?.modo_fechamento||"—")}</p>`;arr.forEach((e,i)=>html+=`<div class="classificacao-equipa"><div class="posicao ${i<2?"posicao-apurada":""}">${i+1}</div><div class="equipa-dados"><strong>${escaparHTML(e.nome)}</strong><div class="estatisticas">${e.pontos} pts · saldo ${e.saldo} · marcados ${e.marcados} · sofridos ${e.sofridos}</div></div></div>`);if(closed)html+=`<div class="info">Apurados registados: ${escaparHTML(nomeEquipaPorId(ap.primeiro_apurado_id))} e ${escaparHTML(nomeEquipaPorId(ap.segundo_apurado_id))}</div>`;else html+=`<label>Modo</label><select id="modo-${g}" onchange="alternarModoManual('${g}')"><option value="automatico">Automático</option><option value="manual">Manual</option></select><div id="manual-${g}" class="campo-manual"><label>1º apurado</label><select id="p1-${g}"><option value="">Escolher</option>${arr.map(e=>`<option value="${e.id}">${escaparHTML(e.nome)}</option>`).join()}</select><label>2º apurado</label><select id="p2-${g}"><option value="">Escolher</option>${arr.map(e=>`<option value="${e.id}">${escaparHTML(e.nome)}</option>`).join()}</select></div><button class="btn-verde" ${arr.length<2||tie?"disabled":""} onclick="fecharGrupo('${g}','automatico')">Fechar automático</button><button class="btn-azul" onclick="fecharGrupo('${g}','manual')">Fechar manual</button>`;d.innerHTML=html;lista.append(d)});atualizarSelectsEquipas()}catch(e){lista.innerHTML=`<div class="mensagem erro">${escaparHTML(e.message)}</div>`}finally{btn.disabled=false}}
-function alternarModoManual(g){document.getElementById("manual-"+g).classList.toggle("ativo",document.getElementById("modo-"+g).value==="manual")}
-async function fecharGrupo(g,modo){let ap=apuramentosCache.find(x=>x.grupo===g);if(!ap)return alert("Registo de apuramento ausente.");if(ap.estado==="fechado")return alert("Grupo já fechado.");let p1,p2;if(modo==="manual"){p1=document.getElementById("p1-"+g).value;p2=document.getElementById("p2-"+g).value;if(!p1||!p2||p1===p2)return alert("Escolhe duas equipas diferentes.")}else{let r=ranking(g);if(r.length<2||(r.length>=3&&empate(r[1],r[2])))return alert("Classificação insuficiente ou empate: usa modo manual.");p1=r[0].id;p2=r[1].id}if(!confirm(`Fechar Grupo ${g} (${modo})?\n1º ${nomeEquipaPorId(p1)}\n2º ${nomeEquipaPorId(p2)}\nConfirmas?`))return;let r=await clienteSupabase.rpc("fechar_apuramento_grupo",{p_grupo:g,p_modo:modo,p_primeiro_apurado_id:modo==="manual"?+p1:null,p_segundo_apurado_id:modo==="manual"?+p2:null});if(r.error)return alert("Supabase recusou: "+r.error.message);alert("Apuramento do grupo registado.");await carregarDados();await carregarApuramentoGrupos()}
-async function atualizarResumo(){document.getElementById("totalEquipas").textContent=equipasCache.length;document.getElementById("totalJogos").textContent=jogosCache.length;document.getElementById("totalTerminados").textContent=jogosCache.filter(j=>j.estado==="terminado").length;document.getElementById("totalGruposFechados").textContent=apuramentosCache.filter(a=>a.estado==="fechado").length}
-async function carregarDados(){if(!clienteSupabase)return;mostrarMensagem("A carregar dados...");try{await carregarFases();await carregarEquipas();let c=await clienteSupabase.from("classificacao").select("equipa_id,pontos,pontos_marcados,pontos_sofridos");if(c.error)throw c.error;classificacaoCache=c.data||[];let a=await clienteSupabase.from("apuramento_grupos").select("grupo,modo_fechamento,estado,primeiro_apurado_id,segundo_apurado_id");if(a.error)throw a.error;apuramentosCache=a.data||[];await carregarJogos();await atualizarResumo();mostrarMensagem("Ligação activa. Dados actualizados.","sucesso")}catch(e){console.error(e);mostrarMensagem("Erro ao carregar: "+e.message,"erro")}}
-function mostrarLogin(){document.getElementById("areaLogin").hidden=false;document.getElementById("painelAdmin").hidden=true}
-function mostrarPainel(email){document.getElementById("areaLogin").hidden=true;document.getElementById("painelAdmin").hidden=false;document.getElementById("utilizadorAdmin").textContent="Sessão iniciada: "+(email||"Administrador")}
-async function verificarAdministrador(){if(!clienteSupabase)return mostrarLogin();mostrarLogin();try{let s=await clienteSupabase.auth.getSession();if(!s.data.session){mostrarMensagem("Inicia sessão para aceder.");return}let u=await clienteSupabase.auth.getUser();if(u.error||!u.data.user)throw Error("Sessão inválida");let a=await clienteSupabase.rpc("is_admin");if(a.error)throw a.error;if(a.data!==true){await clienteSupabase.auth.signOut();mostrarMensagem("Conta sem autorização administrativa.","erro");return}mostrarPainel(u.data.user.email);await carregarDados()}catch(e){mostrarLogin();mostrarMensagem("Erro de autenticação: "+e.message,"erro")}}
-async function entrarNoPainel(ev){ev.preventDefault();let b=document.getElementById("btnEntrar");b.disabled=true;try{let r=await clienteSupabase.auth.signInWithPassword({email:document.getElementById("emailLogin").value.trim(),password:document.getElementById("senhaLogin").value});if(r.error)throw r.error;await verificarAdministrador()}catch(e){mostrarMensagem("E-mail/palavra-passe incorrectos ou falha: "+e.message,"erro")}finally{b.disabled=false}}
-async function terminarSessao(){if(!confirm("Terminar sessão?"))return;let r=await clienteSupabase.auth.signOut();if(r.error)return alert(r.error.message);mostrarLogin();document.getElementById("formLogin").reset();mostrarMensagem("Sessão terminada.","sucesso")}
-document.addEventListener("DOMContentLoaded",()=>{mostrarLogin();["pesquisaJogos","filtroFaseJogos","filtroGrupoJogos","filtroEstadoJogos"].forEach(id=>document.getElementById(id).addEventListener(id==="pesquisaJogos"?"input":"change",aplicarFiltrosJogos));document.getElementById("faseJogo").addEventListener("change",atualizarSelectsEquipas);document.getElementById("grupoFiltroJogo").addEventListener("change",atualizarSelectsEquipas);document.getElementById("equipaCasa").addEventListener("change",()=>{if(+document.getElementById("faseJogo").value!==6)return;let id=document.getElementById("equipaCasa").value;document.getElementById("grupoFiltroJogo").value=obterNomeGrupoEquipa(id);selectGrupos();atualizarSelectsEquipas();document.getElementById("equipaCasa").value=id});document.getElementById("formLogin").addEventListener("submit",entrarNoPainel);verificarAdministrador()});
-</script></body></html>
+
+async function carregarFases(){
+let r=await clienteSupabase.from("fases").select("id,nome,ordem").in("id",IDS_FASES).order("ordem");
+if(r.error)throw r.error;
+let m=new Map(r.data.map(f=>[+f.id,f]));
+if(IDS_FASES.some(id=>!m.has(id)))throw Error("Fases 6, 7, 8 e 9 precisam existir.");
+fasesCache=IDS_FASES.map(id=>m.get(id));
+let s=document.getElementById("faseJogo");
+s.innerHTML=fasesCache.map(f=>`<option value="${f.id}">${escaparHTML(f.nome)}</option>`).join();
+document.getElementById("filtroFaseJogos").innerHTML='<option value="">Todas as fases</option>'+fasesCache.map(f=>`<option value="${f.id}">${escaparHTML(f.nome)}</option>`).join()
+}
+
+function obterNomeFase(id){
+return fasesCache.find(f=>+f.id===+id)?.nome||NOMES_FASES[id]||"Fase"
+}
+
+function obterNomeGrupoEquipa(id){
+return String(equipasCache.find(e=>+e.id===+id)?.grupo||"Sem grupo").toUpperCase()
+}
+
+function grupos(){
+return [...new Set([...GRUPOS,...equipasCache.map(e=>String(e.grupo||"").toUpperCase()).filter(Boolean)])].sort()
+}
+
+function selectGrupos(){
+let a=document.getElementById("grupoFiltroJogo"),v=a.value;
+a.innerHTML='<option value="">Seleccionar grupo</option>'+grupos().map(g=>`<option>${g}</option>`).join();
+a.value=v;
+
+let b=document.getElementById("filtroGrupoJogos"),w=b.value;
+b.innerHTML='<option value="">Todos</option>'+grupos().map(g=>`<option>${g}</option>`).join();
+b.value=w
+}
+
+async function carregarEquipas(){
+let r=await clienteSupabase.from("equipas").select("id,nome,grupo,cor").order("id");
+if(r.error)throw r.error;
+equipasCache=r.data||[];
+
+document.getElementById("listaEquipas").innerHTML=equipasCache.length?
+equipasCache.map(e=>`<div class="equipa"><b>${escaparHTML(e.nome)}</b><div class="info">Grupo ${escaparHTML(e.grupo||"-")} · ${escaparHTML(e.cor||"normal")}</div><button class="btn-vermelho" onclick="apagarEquipa(${+e.id})">Apagar</button></div>`).join():
+'<p class="vazio">Nenhuma equipa.</p>';
+
+selectGrupos();
+atualizarSelectsEquipas()
+}
+
+function vencedoresDaFase(fase){
+return jogosCache.filter(j=>+j.fase_id===fase&&j.estado==="terminado"&&j.vencedor_id).map(j=>+j.vencedor_id)
+}
+
+function apuradosGrupo(){
+return apuramentosCache.filter(a=>a.estado==="fechado").flatMap(a=>[a.primeiro_apurado_id,a.segundo_apurado_id].filter(Boolean).map(Number))
+}
+
+function elegiveis(fase){
+if(fase===6)return equipasCache;
+if(fase===7)return equipasCache.filter(e=>apuradosGrupo().includes(+e.id));
+if(fase===8)return equipasCache.filter(e=>vencedoresDaFase(7).includes(+e.id));
+if(fase===9)return equipasCache.filter(e=>vencedoresDaFase(8).includes(+e.id));
+return []
+}
+
+/* CORRECÇÃO DO BUG:
+   O aviso tem o seu próprio elemento.
+   Esta função já não altera o HTML de blocoGrupoJogo,
+   portanto grupoFiltroJogo nunca é removido. */
+function atualizarSelectsEquipas(){
+const fase=+document.getElementById("faseJogo").value;
+const grupo=document.getElementById("grupoFiltroJogo").value;
+const bloco=document.getElementById("blocoGrupoJogo");
+const aviso=document.getElementById("avisoEquipasFase");
+
+bloco.style.display=fase===6?"block":"none";
+
+let lista=elegiveis(fase);
+
+if(fase===6){
+lista=lista.filter(e=>!grupo||String(e.grupo||"").toUpperCase()===grupo)
+}
+
+const opcoes=
+'<option value="">Selecionar equipa</option>'+
+lista.map(e=>`<option value="${e.id}">${escaparHTML(e.nome)} · ${escaparHTML(e.grupo||"Sem grupo")}</option>`).join();
+
+["equipaCasa","equipaFora"].forEach(id=>{
+document.getElementById(id).innerHTML=opcoes
+});
+
+if(fase>6&&!lista.length){
+aviso.hidden=false;
+
+if(fase===7){
+aviso.textContent="Ainda não há equipas apuradas disponíveis para os quartos de final. Fecha os apuramentos dos grupos.";
+}else if(fase===8){
+aviso.textContent="Ainda não há equipas disponíveis para as semifinais. Regista os vencedores dos quartos de final.";
+}else if(fase===9){
+aviso.textContent="Ainda não há equipas disponíveis para a final. Regista os vencedores das semifinais.";
+}else{
+aviso.textContent="Ainda não há equipas elegíveis para esta fase."
+}
+}else{
+aviso.hidden=true;
+aviso.textContent=""
+}
+}
+
+async function adicionarEquipa(){
+let nome=document.getElementById("nomeEquipa").value.trim(),
+grupo=document.getElementById("grupoEquipa").value.trim().toUpperCase();
+
+if(!nome)return alert("Escreve o nome.");
+if(grupo&&!GRUPOS.includes(grupo))return alert("Grupo deve ser A, B, C ou D.");
+
+let r=await clienteSupabase.from("equipas").insert({nome,grupo:grupo||null,cor:"normal"});
+if(r.error)return alert(r.error.message);
+
+document.getElementById("nomeEquipa").value="";
+document.getElementById("grupoEquipa").value="";
+await carregarDados()
+}
+
+async function apagarEquipa(id){
+if(!confirm("Apagar equipa? Pode afectar jogos/classificação."))return;
+let r=await clienteSupabase.from("equipas").delete().eq("id",id);
+if(r.error)return alert(r.error.message);
+await recalcularClassificacao();
+await carregarDados()
+}
+
+async function adicionarJogo(){
+let fase=+document.getElementById("faseJogo").value,
+c=+document.getElementById("equipaCasa").value,
+f=+document.getElementById("equipaFora").value,
+g=document.getElementById("grupoFiltroJogo").value;
+
+if(!c||!f||c===f)return alert("Selecciona duas equipas diferentes.");
+if(fase===6&&(!g||obterNomeGrupoEquipa(c)!==g||obterNomeGrupoEquipa(f)!==g))return alert("As duas equipas devem ser do grupo escolhido.");
+if(fase>6&&(!elegiveis(fase).some(e=>+e.id===c)||!elegiveis(fase).some(e=>+e.id===f)))return alert("Só podes seleccionar equipas qualificadas/vencedoras da fase anterior.");
+
+if(jogosCache.some(j=>+j.fase_id===fase&&((+j.equipa_casa_id===c&&+j.equipa_fora_id===f)||(+j.equipa_casa_id===f&&+j.equipa_fora_id===c))))return alert("Esta partida já existe nesta fase.");
+
+let r=await clienteSupabase.from("jogos").insert({
+fase_id:fase,
+equipa_casa_id:c,
+equipa_fora_id:f,
+data_jogo:document.getElementById("dataJogo").value||null,
+hora_jogo:document.getElementById("horaJogo").value||null,
+local:document.getElementById("localJogo").value.trim()||null,
+pontos_casa:0,
+pontos_fora:0,
+estado:"agendado"
+});
+
+if(r.error)return alert(r.error.message);
+alert("Jogo criado.");
+await carregarDados()
+}
+
+function aplicarFiltrosJogos(){
+let q=document.getElementById("pesquisaJogos").value.toLowerCase().trim(),
+fase=document.getElementById("filtroFaseJogos").value,
+g=document.getElementById("filtroGrupoJogos").value,
+estado=document.getElementById("filtroEstadoJogos").value;
+
+let arr=jogosCache.filter(j=>
+(!q||nomeEquipaPorId(j.equipa_casa_id).toLowerCase().includes(q)||nomeEquipaPorId(j.equipa_fora_id).toLowerCase().includes(q))&&
+(!fase||+j.fase_id===+fase)&&
+(!estado||j.estado===estado)&&
+(!g||obterNomeGrupoEquipa(j.equipa_casa_id)===g||obterNomeGrupoEquipa(j.equipa_fora_id)===g)
+);
+
+renderizarJogos(arr)
+}
+
+function renderizarJogos(arr){
+let el=document.getElementById("listaJogos");
+el.innerHTML="";
+document.getElementById("contadorJogosFiltrados").textContent=`A mostrar ${arr.length} de ${jogosCache.length} jogo(s).`;
+
+if(!arr.length){
+el.innerHTML='<p class="vazio">Nenhum jogo encontrado.</p>';
+return
+}
+
+IDS_FASES.forEach(f=>{
+let group=arr.filter(j=>+j.fase_id===f);
+if(!group.length)return;
+let h=document.createElement("h3");
+h.className="titulo-fase";
+h.textContent=obterNomeFase(f);
+el.append(h);
+group.forEach(j=>cartaoJogo(j,el))
+})
+}
+
+function cartaoJogo(j,lista){
+let f=+j.fase_id,div=document.createElement("div");
+div.className="jogo";
+
+let opts=fasesCache.map(x=>`<option value="${x.id}" ${f===+x.id?"selected":""}>${escaparHTML(x.nome)}</option>`).join();
+let casa=nomeEquipaPorId(j.equipa_casa_id),fora=nomeEquipaPorId(j.equipa_fora_id);
+
+div.innerHTML=`<b>${escaparHTML(casa)} (${escaparHTML(obterNomeGrupoEquipa(j.equipa_casa_id))}) × ${escaparHTML(fora)} (${escaparHTML(obterNomeGrupoEquipa(j.equipa_fora_id))})</b><br><span class="estado">${escaparHTML(j.estado)}</span><div class="info">📅 ${escaparHTML(j.data_jogo||"-")} · ${escaparHTML(j.hora_jogo?.slice(0,5)||"-")}<br>📍 ${escaparHTML(j.local||"-")}</div><label>Fase</label><select id="fase-${j.id}">${opts}</select><label>Resultado regulamentar (40 min · 2×20)</label><div class="resultado"><input type="number" min="0" step="1" id="casa-${j.id}" value="${j.pontos_casa??0}"><b>×</b><input type="number" min="0" step="1" id="fora-${j.id}" value="${j.pontos_fora??0}"></div>${f>6?`<div class="campo-eliminatoria"><b>Desempate eliminatório — futsal</b><small>Prolongamento opcional conforme regulamento local (até 2×5 min). Os golos do prolongamento são adicionais.</small><div class="linha"><div><label>Golos ET casa</label><input type="number" min="0" id="etc-${j.id}" value="${j.prolongamento_casa??0}"></div><div><label>Golos ET visitante</label><input type="number" min="0" id="etf-${j.id}" value="${j.prolongamento_fora??0}"></div></div><small>Se continuar empatado, regista os penáltis. Penáltis não entram no resultado de golos.</small><div class="linha"><div><label>Penáltis casa</label><input type="number" min="0" id="pc-${j.id}" value="${j.penaltis_casa??""}"></div><div><label>Penáltis visitante</label><input type="number" min="0" id="pf-${j.id}" value="${j.penaltis_fora??""}"></div></div><div class="info">Vencedor actualmente: <b>${escaparHTML(j.vencedor_id?nomeEquipaPorId(j.vencedor_id):"Ainda não confirmado")}</b></div></div>`:""}<label>Estado</label><select id="estado-${j.id}"><option value="agendado" ${j.estado==="agendado"?"selected":""}>Agendado</option><option value="em_andamento" ${j.estado==="em_andamento"?"selected":""}>Em andamento</option><option value="terminado" ${j.estado==="terminado"?"selected":""}>Terminado</option></select><label>MVP (opcional)</label><input id="mvp-${j.id}" maxlength="100" value="${escaparHTML(j.mvp_nome||"")}" placeholder="Nome do MVP"><button class="btn-azul" onclick="guardarMVP(${+j.id})">Guardar MVP</button><button class="btn-verde" onclick="guardarResultado(${+j.id})">Guardar resultado</button><button class="btn-vermelho" onclick="apagarJogo(${+j.id})">Apagar jogo</button>`;
+
+lista.append(div)
+}
+
+async function carregarJogos(){
+let r=await clienteSupabase.from("jogos").select("id,fase_id,data_jogo,hora_jogo,local,pontos_casa,pontos_fora,estado,equipa_casa_id,equipa_fora_id,mvp_nome,prolongamento_casa,prolongamento_fora,penaltis_casa,penaltis_fora,vencedor_id").order("data_jogo").order("hora_jogo");
+if(r.error)throw r.error;
+jogosCache=r.data||[];
+aplicarFiltrosJogos();
+atualizarSelectsEquipas()
+}
+
+async function guardarMVP(id){
+let nome=document.getElementById("mvp-"+id).value.trim();
+let r=await clienteSupabase.from("jogos").update({mvp_nome:nome||null}).eq("id",id);
+if(r.error)return alert("Erro MVP: "+r.error.message);
+alert("MVP guardado.");
+await carregarJogos()
+}
+
+async function recalcularClassificacao(){
+let r=await clienteSupabase.rpc("recalcular_classificacao");
+return r.error?{ok:false,error:r.error.message}:{ok:true}
+}
+
+function vencedorEliminatoria(j,pc,pf,etc,etf,penC,penF,estado){
+if(estado!=="terminado")return null;
+if(pc!==pf)return Number(pc>pf?j.equipa_casa_id:j.equipa_fora_id);
+let totalC=pc+etc,totalF=pf+etf;
+if(totalC!==totalF)return Number(totalC>totalF?j.equipa_casa_id:j.equipa_fora_id);
+if(penC===null||penF===null)return {erro:"O jogo está empatado após resultado e prolongamento. Regista os penáltis para confirmar o vencedor."};
+if(penC===penF)return {erro:"O resultado dos penáltis não pode ficar empatado. Regista a série concluída e o vencedor."};
+return Number(penC>penF?j.equipa_casa_id:j.equipa_fora_id)
+}
+
+async function guardarResultado(id){
+let j=jogosCache.find(x=>+x.id===id),
+c=document.getElementById("casa-"+id),
+f=document.getElementById("fora-"+id),
+st=document.getElementById("estado-"+id),
+ph=document.getElementById("fase-"+id);
+
+if(!j||!c||!f||!st||!ph)return alert("Campos do jogo não encontrados.");
+if(c.value===""||f.value==="")return alert("Preenche os golos regulamentares.");
+
+let pc=Number(c.value),pf=Number(f.value),estado=st.value,fase=+ph.value;
+
+if(![pc,pf].every(n=>Number.isInteger(n)&&n>=0)||!IDS_FASES.includes(fase))return alert("Golos inteiros, não negativos, e fase válida.");
+if(fase===6&&obterNomeGrupoEquipa(j.equipa_casa_id)!==obterNomeGrupoEquipa(j.equipa_fora_id))return alert("Fase de grupos: as equipas devem ser do mesmo grupo.");
+
+let etc=0,etf=0,penC=null,penF=null,vencedor=null;
+
+if(fase>6){
+etc=Number(document.getElementById("etc-"+id).value||0);
+etf=Number(document.getElementById("etf-"+id).value||0);
+let a=document.getElementById("pc-"+id).value,b=document.getElementById("pf-"+id).value;
+penC=a===""?null:Number(a);
+penF=b===""?null:Number(b);
+
+if(![etc,etf].every(n=>Number.isInteger(n)&&n>=0)||[penC,penF].some(n=>n!==null&&(!Number.isInteger(n)||n<0)))return alert("ET e penáltis devem ser inteiros não negativos.");
+
+vencedor=vencedorEliminatoria(j,pc,pf,etc,etf,penC,penF,estado);
+if(vencedor?.erro)return alert(vencedor.erro)
+}
+
+let payload={
+pontos_casa:pc,
+pontos_fora:pf,
+estado,
+fase_id:fase,
+prolongamento_casa:fase>6?etc:null,
+prolongamento_fora:fase>6?etf:null,
+penaltis_casa:fase>6?penC:null,
+penaltis_fora:fase>6?penF:null,
+vencedor_id:fase>6?vencedor:null
+};
+
+let r=await clienteSupabase.from("jogos").update(payload).eq("id",id).select().single();
+if(r.error)return alert("Erro ao guardar: "+r.error.message);
+
+let cr=await recalcularClassificacao();
+
+if(!cr.ok)alert("Resultado salvo, mas classificação não recalculada: "+cr.error);
+else alert("Resultado guardado. "+(fase>6?"Vencedor: "+(vencedor?nomeEquipaPorId(vencedor):"por confirmar"):"Classificação recalculada."));
+
+await carregarDados()
+}
+
+async function apagarJogo(id){
+if(!confirm("Apagar jogo?"))return;
+let r=await clienteSupabase.from("jogos").delete().eq("id",id);
+if(r.error)return alert(r.error.message);
+await recalcularClassificacao();
+await carregarDados()
+}
+
+function comparar(a,b){
+return b.pontos-a.pontos||b.saldo-a.saldo||b.marcados-a.marcados||a.sofridos-b.sofridos
+}
+
+function empate(a,b){
+return a&&b&&a.pontos===b.pontos&&a.saldo===b.saldo&&a.marcados===b.marcados&&a.sofridos===b.sofridos
+}
+
+function ranking(grupo){
+let eq=equipasCache.filter(e=>String(e.grupo||"").toUpperCase()===grupo);
+return eq.map(e=>{
+let c=classificacaoCache.find(x=>+x.equipa_id===+e.id)||{},
+m=+c.pontos_marcados||0,s=+c.pontos_sofridos||0;
+return{id:+e.id,nome:e.nome,pontos:+c.pontos||0,marcados:m,sofridos:s,saldo:m-s}
+}).sort(comparar)
+}
+
+async function carregarApuramentoGrupos(){
+let lista=document.getElementById("listaApuramentoGrupos"),
+btn=document.getElementById("btnConsultarApuramento");
+btn.disabled=true;
+
+try{
+let [a,b,c]=await Promise.all([
+clienteSupabase.from("equipas").select("id,nome,grupo").order("nome"),
+clienteSupabase.from("classificacao").select("equipa_id,pontos,pontos_marcados,pontos_sofridos"),
+clienteSupabase.from("apuramento_grupos").select("grupo,modo_fechamento,estado,primeiro_apurado_id,segundo_apurado_id").order("grupo")
+]);
+
+if(a.error||b.error||c.error)throw a.error||b.error||c.error;
+
+equipasCache=a.data||[];
+classificacaoCache=b.data||[];
+apuramentosCache=c.data||[];
+lista.innerHTML="";
+
+GRUPOS.forEach(g=>{
+let arr=ranking(g),
+ap=apuramentosCache.find(x=>x.grupo===g),
+closed=ap?.estado==="fechado",
+tie=arr.length>=3&&empate(arr[1],arr[2]),
+d=document.createElement("div");
+
+d.className="jogo";
+
+let html=`<div class="grupo-titulo"><h3>Grupo ${g}</h3><span class="badge ${closed?"badge-fechado":"badge-aberto"}">${closed?"Fechado":"Aberto"}</span></div><p>Modo: ${escaparHTML(ap?.modo_fechamento||"—")}</p>`;
+
+arr.forEach((e,i)=>{
+html+=`<div class="classificacao-equipa"><div class="posicao ${i<2?"posicao-apurada":""}">${i+1}</div><div class="equipa-dados"><strong>${escaparHTML(e.nome)}</strong><div class="estatisticas">${e.pontos} pts · saldo ${e.saldo} · marcados ${e.marcados} · sofridos ${e.sofridos}</div></div></div>`
+});
+
+if(closed){
+html+=`<div class="info">Apurados registados: ${escaparHTML(nomeEquipaPorId(ap.primeiro_apurado_id))} e ${escaparHTML(nomeEquipaPorId(ap.segundo_apurado_id))}</div>`
+}else{
+html+=`<label>Modo</label><select id="modo-${g}" onchange="alternarModoManual('${g}')"><option value="automatico">Automático</option><option value="manual">Manual</option></select><div id="manual-${g}" class="campo-manual"><label>1º apurado</label><select id="p1-${g}"><option value="">Escolher</option>${arr.map(e=>`<option value="${e.id}">${escaparHTML(e.nome)}</option>`).join()}</select><label>2º apurado</label><select id="p2-${g}"><option value="">Escolher</option>${arr.map(e=>`<option value="${e.id}">${escaparHTML(e.nome)}</option>`).join()}</select></div><button class="btn-verde" ${arr.length<2||tie?"disabled":""} onclick="fecharGrupo('${g}','automatico')">Fechar automático</button><button class="btn-azul" onclick="fecharGrupo('${g}','manual')">Fechar manual</button>`
+}
+
+d.innerHTML=html;
+lista.append(d)
+});
+
+atualizarSelectsEquipas()
+}catch(e){
+lista.innerHTML=`<div class="mensagem erro">${escaparHTML(e.message)}</div>`
+}finally{
+btn.disabled=false
+}
+}
+
+function alternarModoManual(g){
+document.getElementById("manual-"+g).classList.toggle("ativo",document.getElementById("modo-"+g).value==="manual")
+}
+
+async function fecharGrupo(g,modo){
+let ap=apuramentosCache.find(x=>x.grupo===g);
+if(!ap)return alert("Registo de apuramento ausente.");
+if(ap.estado==="fechado")return alert("Grupo já fechado.");
+
+let p1,p2;
+
+if(modo==="manual"){
+p1=document.getElementById("p1-"+g).value;
+p2=document.getElementById("p2-"+g).value;
+if(!p1||!p2||p1===p2)return alert("Escolhe duas equipas diferentes.")
+}else{
+let r=ranking(g);
+if(r.length<2||(r.length>=3&&empate(r[1],r[2])))return alert("Classificação insuficiente ou empate: usa modo manual.");
+p1=r[0].id;
+p2=r[1].id
+}
+
+if(!confirm(`Fechar Grupo ${g} (${modo})?\n1º ${nomeEquipaPorId(p1)}\n2º ${nomeEquipaPorId(p2)}\nConfirmas?`))return;
+
+let r=await clienteSupabase.rpc("fechar_apuramento_grupo",{
+p_grupo:g,
+p_modo:modo,
+p_primeiro_apurado_id:modo==="manual"?+p1:null,
+p_segundo_apurado_id:modo==="manual"?+p2:null
+});
+
+if(r.error)return alert("Supabase recusou: "+r.error.message);
+
+alert("Apuramento do grupo registado.");
+await carregarDados();
+await carregarApuramentoGrupos()
+}
+
+async function atualizarResumo(){
+document.getElementById("totalEquipas").textContent=equipasCache.length;
+document.getElementById("totalJogos").textContent=jogosCache.length;
+document.getElementById("totalTerminados").textContent=jogosCache.filter(j=>j.estado==="terminado").length;
+document.getElementById("totalGruposFechados").textContent=apuramentosCache.filter(a=>a.estado==="fechado").length
+}
+
+async function carregarDados(){
+if(!clienteSupabase)return;
+mostrarMensagem("A carregar dados...");
+
+try{
+await carregarFases();
+await carregarEquipas();
+
+let c=await clienteSupabase.from("classificacao").select("equipa_id,pontos,pontos_marcados,pontos_sofridos");
+if(c.error)throw c.error;
+classificacaoCache=c.data||[];
+
+let a=await clienteSupabase.from("apuramento_grupos").select("grupo,modo_fechamento,estado,primeiro_apurado_id,segundo_apurado_id");
+if(a.error)throw a.error;
+apuramentosCache=a.data||[];
+
+await carregarJogos();
+await atualizarResumo();
+mostrarMensagem("Ligação activa. Dados actualizados.","sucesso")
+}catch(e){
+console.error(e);
+mostrarMensagem("Erro ao carregar: "+e.message,"erro")
+}
+}
+
+function mostrarLogin(){
+document.getElementById("areaLogin").hidden=false;
+document.getElementById("painelAdmin").hidden=true
+}
+
+function mostrarPainel(email){
+document.getElementById("areaLogin").hidden=true;
+document.getElementById("painelAdmin").hidden=false;
+document.getElementById("utilizadorAdmin").textContent="Sessão iniciada: "+(email||"Administrador")
+}
+
+async function verificarAdministrador(){
+if(!clienteSupabase)return mostrarLogin();
+mostrarLogin();
+
+try{
+let s=await clienteSupabase.auth.getSession();
+if(!s.data.session){
+mostrarMensagem("Inicia sessão para aceder.");
+return
+}
+
+let u=await clienteSupabase.auth.getUser();
+if(u.error||!u.data.user)throw Error("Sessão inválida");
+
+let a=await clienteSupabase.rpc("is_admin");
+if(a.error)throw a.error;
+
+if(a.data!==true){
+await clienteSupabase.auth.signOut();
+mostrarMensagem("Conta sem autorização administrativa.","erro");
+return
+}
+
+mostrarPainel(u.data.user.email);
+await carregarDados()
+}catch(e){
+mostrarLogin();
+mostrarMensagem("Erro de autenticação: "+e.message,"erro")
+}
+}
+
+async function entrarNoPainel(ev){
+ev.preventDefault();
+let b=document.getElementById("btnEntrar");
+b.disabled=true;
+
+try{
+let r=await clienteSupabase.auth.signInWithPassword({
+email:document.getElementById("emailLogin").value.trim(),
+password:document.getElementById("senhaLogin").value
+});
+if(r.error)throw r.error;
+await verificarAdministrador()
+}catch(e){
+mostrarMensagem("E-mail/palavra-passe incorrectos ou falha: "+e.message,"erro")
+}finally{
+b.disabled=false
+}
+}
+
+async function terminarSessao(){
+if(!confirm("Terminar sessão?"))return;
+let r=await clienteSupabase.auth.signOut();
+if(r.error)return alert(r.error.message);
+mostrarLogin();
+document.getElementById("formLogin").reset();
+mostrarMensagem("Sessão terminada.","sucesso")
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+mostrarLogin();
+
+["pesquisaJogos","filtroFaseJogos","filtroGrupoJogos","filtroEstadoJogos"].forEach(id=>{
+document.getElementById(id).addEventListener(id==="pesquisaJogos"?"input":"change",aplicarFiltrosJogos)
+});
+
+document.getElementById("faseJogo").addEventListener("change",atualizarSelectsEquipas);
+document.getElementById("grupoFiltroJogo").addEventListener("change",atualizarSelectsEquipas);
+
+document.getElementById("equipaCasa").addEventListener("change",()=>{
+if(+document.getElementById("faseJogo").value!==6)return;
+let id=document.getElementById("equipaCasa").value;
+document.getElementById("grupoFiltroJogo").value=obterNomeGrupoEquipa(id);
+selectGrupos();
+atualizarSelectsEquipas();
+document.getElementById("equipaCasa").value=id
+});
+
+document.getElementById("formLogin").addEventListener("submit",entrarNoPainel);
+verificarAdministrador()
+});
+</script>
+</body>
+</html>
