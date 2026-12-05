@@ -10,16 +10,18 @@
   <script src="config.js"></script>
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     :root {
-      --azul-escuro: #071225;
       --azul: #2563eb;
+      --azul-claro: #60a5fa;
       --verde: #22c55e;
       --vermelho: #ef4444;
       --texto: #f8fafc;
-      --texto-secundario: #cbd5e1;
-      --cartao: rgba(9, 20, 40, 0.88);
+      --secundario: #cbd5e1;
+      --cartao: rgba(9, 20, 40, 0.90);
       --borda: rgba(148, 163, 184, 0.22);
     }
 
@@ -33,63 +35,144 @@
       min-height: 100vh;
       font-family: Arial, sans-serif;
       color: var(--texto);
-      background: transparent;
+      background: #071225;
       position: relative;
       isolation: isolate;
     }
 
-    /* Fundo do estádio */
     body::before {
       content: "";
       position: fixed;
       inset: 0;
       z-index: -2;
       background-image: url("./file_00000000a30881f4a1ac5e7a28c4b4bc.png");
-      background-position: center center;
+      background-position: center;
       background-size: cover;
       background-repeat: no-repeat;
     }
 
-    /* Camada escura para facilitar a leitura */
     body::after {
       content: "";
       position: fixed;
       inset: 0;
       z-index: -1;
-      background:
-        linear-gradient(
-          180deg,
-          rgba(2, 8, 23, 0.70) 0%,
-          rgba(3, 12, 28, 0.82) 45%,
-          rgba(2, 8, 23, 0.91) 100%
-        );
+      background: linear-gradient(
+        180deg,
+        rgba(2, 8, 23, 0.76),
+        rgba(3, 12, 28, 0.88) 45%,
+        rgba(2, 8, 23, 0.95)
+      );
     }
 
     header {
-      background: rgba(3, 10, 25, 0.72);
-      color: white;
       text-align: center;
-      padding: 32px 15px;
+      padding: 30px 15px 25px;
+      background: rgba(3, 10, 25, 0.75);
       border-bottom: 1px solid rgba(96, 165, 250, 0.25);
       backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
     }
 
     header h1 {
       margin: 0;
-      font-size: 29px;
+      font-size: 28px;
       text-shadow: 0 2px 15px rgba(37, 99, 235, 0.35);
     }
 
     header p {
       margin: 9px 0 0;
-      color: #cbd5e1;
+      color: var(--secundario);
     }
 
     .container {
       width: 95%;
       max-width: 1150px;
-      margin: 25px auto;
+      margin: 22px auto;
+    }
+
+    .status {
+      padding: 12px;
+      margin-bottom: 16px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+      background: rgba(30, 41, 59, 0.94);
+      border: 1px solid var(--borda);
+      color: var(--secundario);
+    }
+
+    .status.ok {
+      background: rgba(6, 78, 59, 0.90);
+      color: #bbf7d0;
+      border-color: rgba(34, 197, 94, 0.30);
+    }
+
+    .status.erro {
+      background: rgba(127, 29, 29, 0.90);
+      color: #fecaca;
+      border-color: rgba(239, 68, 68, 0.30);
+    }
+
+    /* NAVEGAÇÃO PRINCIPAL */
+
+    .navegacao {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 8px;
+      background: rgba(3, 10, 25, 0.88);
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+    }
+
+    .nav-btn {
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 13px 8px;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: rgba(37, 99, 235, 0.15);
+      color: white;
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: white;
+      border-color: rgba(147, 197, 253, 0.35);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.20);
+    }
+
+    .pagina {
+      display: none;
+      animation: aparecer 0.18s ease;
+    }
+
+    .pagina.active {
+      display: block;
+    }
+
+    @keyframes aparecer {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .card {
@@ -97,50 +180,40 @@
       border: 1px solid var(--borda);
       border-radius: 16px;
       padding: 20px;
-      margin-bottom: 25px;
-      box-shadow:
-        0 10px 35px rgba(0, 0, 0, 0.30),
-        0 0 20px rgba(37, 99, 235, 0.06);
+      margin-bottom: 18px;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.30);
       backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
     }
 
     .card h2 {
-      margin-top: 0;
+      margin: 0 0 17px;
       color: #f8fafc;
+      font-size: 21px;
     }
 
-    .status {
+    .descricao {
+      color: var(--secundario);
+      font-size: 13px;
+      line-height: 1.5;
+      margin: -7px 0 17px;
+    }
+
+    .vazio {
       text-align: center;
-      padding: 12px;
-      border-radius: 9px;
-      margin-bottom: 20px;
-      font-weight: bold;
-      background: rgba(30, 41, 59, 0.92);
-      color: #cbd5e1;
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      overflow-wrap: anywhere;
+      padding: 25px 12px;
+      color: var(--secundario);
+      font-size: 14px;
     }
 
-    .status.ok {
-      background: rgba(6, 78, 59, 0.88);
-      color: #bbf7d0;
-      border-color: rgba(34, 197, 94, 0.30);
-    }
-
-    .status.erro {
-      background: rgba(127, 29, 29, 0.88);
-      color: #fecaca;
-      border-color: rgba(239, 68, 68, 0.30);
-    }
+    /* CLASSIFICAÇÃO */
 
     .legenda {
       display: flex;
       flex-wrap: wrap;
-      gap: 15px;
-      margin-bottom: 20px;
-      font-size: 13px;
-      color: var(--texto-secundario);
+      gap: 12px;
+      margin-bottom: 16px;
+      color: var(--secundario);
+      font-size: 12px;
     }
 
     .legenda span {
@@ -150,21 +223,21 @@
     }
 
     .bolinha {
-      width: 11px;
-      height: 11px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       display: inline-block;
     }
 
-    .bolinha.verde { background: #22c55e; }
-    .bolinha.vermelha { background: #ef4444; }
+    .bolinha.verde { background: var(--verde); }
+    .bolinha.vermelha { background: var(--vermelho); }
 
     .grupo-card {
-      border: 1px solid rgba(148, 163, 184, 0.20);
+      border: 1px solid var(--borda);
       border-radius: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 15px;
       overflow: hidden;
-      background: rgba(15, 23, 42, 0.76);
+      background: rgba(15, 23, 42, 0.78);
     }
 
     .grupo-titulo {
@@ -172,19 +245,19 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      padding: 14px 16px;
+      padding: 13px 15px;
       background: linear-gradient(135deg, #10264a, #0f172a);
-      color: white;
       border-bottom: 1px solid rgba(96, 165, 250, 0.20);
     }
 
     .grupo-titulo h3 {
       margin: 0;
-      font-size: 17px;
+      font-size: 16px;
     }
 
     .grupo-titulo small {
-      color: #cbd5e1;
+      color: var(--secundario);
+      font-size: 11px;
     }
 
     .table-container {
@@ -195,23 +268,23 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 730px;
+      min-width: 720px;
     }
 
     th {
       background: rgba(30, 41, 59, 0.96);
       color: #e2e8f0;
-      padding: 12px 8px;
+      padding: 11px 7px;
       text-align: center;
-      font-size: 13px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 12px;
+      border-bottom: 1px solid var(--borda);
     }
 
     td {
-      padding: 12px 8px;
+      padding: 11px 7px;
       text-align: center;
       border-bottom: 1px solid rgba(148, 163, 184, 0.13);
-      font-size: 14px;
+      font-size: 13px;
       color: #e2e8f0;
     }
 
@@ -220,78 +293,171 @@
       font-weight: bold;
     }
 
-    /* ZONA DE APURAMENTO - VERDE */
     tr.apurada {
-      background: rgba(22, 101, 52, 0.25) !important;
-      color: #bbf7d0;
+      background: rgba(22, 101, 52, 0.25);
     }
 
-    /* FORA DA ZONA - VERMELHO */
     tr.eliminada {
-      background: rgba(127, 29, 29, 0.16) !important;
-      color: #fecaca;
+      background: rgba(127, 29, 29, 0.15);
     }
 
     tr.apurada td:first-child {
-      border-left: 4px solid #22c55e;
+      border-left: 4px solid var(--verde);
     }
 
     tr.eliminada td:first-child {
-      border-left: 4px solid #ef4444;
+      border-left: 4px solid var(--vermelho);
     }
 
-    tr.apurada td { color: #dcfce7; }
-    tr.eliminada td { color: #fee2e2; }
-
-    .posicao { font-weight: bold; }
-    .pontos { font-weight: bold; font-size: 17px; }
+    .pontos {
+      font-weight: bold;
+      font-size: 16px;
+    }
 
     .situacao {
       display: inline-block;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: bold;
-      padding: 5px 8px;
+      padding: 5px 7px;
       border-radius: 5px;
       white-space: nowrap;
     }
 
-    /* INDICADOR VERDE */
     .situacao.verde {
       background: rgba(22, 163, 74, 0.22);
       color: #bbf7d0;
-      border: 1px solid rgba(34, 197, 94, 0.40);
+      border: 1px solid rgba(34, 197, 94, 0.35);
     }
 
-    /* INDICADOR VERMELHO */
     .situacao.vermelha {
-      background: rgba(220, 38, 38, 0.20);
+      background: rgba(220, 38, 38, 0.18);
       color: #fecaca;
       border: 1px solid rgba(239, 68, 68, 0.30);
     }
 
-    .jogos-legenda {
-      margin: 25px 0 12px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid rgba(96, 165, 250, 0.25);
-      color: #f8fafc;
-      font-size: 18px;
+    .situacao.azul {
+      background: rgba(37, 99, 235, 0.20);
+      color: #bfdbfe;
+      border: 1px solid rgba(96, 165, 250, 0.35);
     }
 
+    /* APURAMENTO */
+
+    .apuramento-grupo {
+      border: 1px solid rgba(96, 165, 250, 0.20);
+      background: rgba(15, 23, 42, 0.72);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .apuramento-cabecalho {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .apuramento-cabecalho h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .apuramento-fechado,
+    .apuramento-aberto {
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: bold;
+    }
+
+    .apuramento-fechado {
+      color: #bbf7d0;
+      background: rgba(22, 163, 74, 0.18);
+      border: 1px solid rgba(34, 197, 94, 0.30);
+    }
+
+    .apuramento-aberto {
+      color: #bfdbfe;
+      background: rgba(37, 99, 235, 0.18);
+      border: 1px solid rgba(96, 165, 250, 0.30);
+    }
+
+    .apuradas-lista {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .apurada-equipa {
+      background: rgba(22, 101, 52, 0.20);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      border-radius: 9px;
+      padding: 12px;
+      color: #dcfce7;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    .apurada-equipa small {
+      display: block;
+      margin-bottom: 5px;
+      color: #86efac;
+      font-size: 10px;
+    }
+
+    .nota-apuramento {
+      color: var(--secundario);
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+
+    /* FILTROS DE FASE */
+
+    .filtros-fase {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 0 0 17px;
+    }
+
+    .fase-btn {
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 8px;
+      padding: 9px 12px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .fase-btn.active {
+      background: #1d4ed8;
+      border-color: #60a5fa;
+      color: white;
+    }
+
+    /* JOGOS */
+
     .fase-titulo {
-      margin-top: 22px;
-      margin-bottom: 10px;
-      padding: 11px 14px;
+      margin: 18px 0 10px;
+      padding: 11px 13px;
       border-radius: 9px;
       background: linear-gradient(135deg, #1e3a8a, #172554);
       border: 1px solid rgba(96, 165, 250, 0.20);
       color: #dbeafe;
       font-weight: bold;
+      font-size: 14px;
     }
 
     .rodada-titulo {
-      margin: 15px 0 8px;
+      margin: 13px 0 8px;
       color: #cbd5e1;
-      font-size: 14px;
+      font-size: 12px;
       font-weight: bold;
     }
 
@@ -299,45 +465,43 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 15px;
-      padding: 15px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-      background: rgba(15, 23, 42, 0.48);
-      border-radius: 8px;
-      margin-bottom: 7px;
+      gap: 12px;
+      padding: 13px;
+      background: rgba(15, 23, 42, 0.60);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 9px;
+      margin-bottom: 8px;
     }
-
-    .jogo:last-child { border-bottom: none; }
 
     .equipas-jogo {
       flex: 1;
-      font-weight: bold;
       min-width: 0;
+      font-weight: bold;
     }
 
     .equipa-jogo {
       padding: 3px 0;
       overflow-wrap: anywhere;
       color: #f8fafc;
+      font-size: 14px;
     }
 
     .resultado {
       font-size: 20px;
       font-weight: bold;
-      min-width: 75px;
+      min-width: 65px;
       text-align: center;
       white-space: nowrap;
-      color: #f8fafc;
     }
 
     .estado {
-      font-size: 12px;
-      padding: 6px 9px;
-      border-radius: 6px;
-      background: #334155;
       display: inline-block;
+      font-size: 10px;
+      padding: 6px 8px;
+      border-radius: 6px;
       white-space: nowrap;
       font-weight: bold;
+      background: #334155;
     }
 
     .terminado {
@@ -358,56 +522,66 @@
       border: 1px solid rgba(245, 158, 11, 0.25);
     }
 
-    /* MVP */
     .mvp-publico {
-      margin-top: 10px;
-      padding: 9px 12px;
+      margin-top: 9px;
+      padding: 8px 10px;
       border-radius: 8px;
       background: rgba(120, 53, 15, 0.30);
       border: 1px solid rgba(251, 191, 36, 0.30);
       color: #fde68a;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: bold;
       overflow-wrap: anywhere;
-    }
-
-    .vazio {
-      text-align: center;
-      padding: 22px;
-      color: #cbd5e1;
     }
 
     .atualizacao {
       text-align: center;
       color: #94a3b8;
-      font-size: 12px;
+      font-size: 11px;
       margin-top: 15px;
     }
 
     footer {
       text-align: center;
-      padding: 25px;
+      padding: 24px 15px;
       color: #cbd5e1;
-      font-size: 14px;
-      background: rgba(2, 8, 23, 0.50);
+      font-size: 13px;
+      background: rgba(2, 8, 23, 0.60);
       border-top: 1px solid rgba(148, 163, 184, 0.15);
     }
 
     @media (max-width: 600px) {
-      header h1 { font-size: 23px; }
+      header h1 {
+        font-size: 22px;
+      }
 
       header {
-        padding: 25px 12px;
+        padding: 24px 12px;
       }
 
       .container {
         width: 94%;
-        margin: 18px auto;
+        margin: 15px auto;
+      }
+
+      .navegacao {
+        gap: 5px;
+        padding: 6px;
+        top: 5px;
+      }
+
+      .nav-btn {
+        padding: 11px 3px;
+        font-size: 11px;
       }
 
       .card {
         padding: 13px;
         border-radius: 13px;
+      }
+
+      .card h2 {
+        font-size: 19px;
       }
 
       .grupo-titulo {
@@ -416,817 +590,1144 @@
       }
 
       .jogo {
-        gap: 8px;
-        padding: 13px 9px;
+        gap: 7px;
+        padding: 11px 8px;
       }
 
       .resultado {
         font-size: 17px;
-        min-width: 65px;
+        min-width: 55px;
       }
 
-      .estado { font-size: 11px; }
+      .equipas-jogo {
+        font-size: 13px;
+      }
 
-      .equipas-jogo { font-size: 14px; }
+      .estado {
+        font-size: 9px;
+        padding: 5px 6px;
+      }
+
+      .apuradas-lista {
+        grid-template-columns: 1fr;
+      }
+
+      .fase-btn {
+        padding: 8px 9px;
+        font-size: 11px;
+      }
     }
 
-    /* Dispositivos com preferência por menos transparência */
-    @media (prefers-reduced-transparency: reduce) {
-      .card,
-      header,
-      .grupo-card {
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .pagina {
+        animation: none;
       }
     }
   </style>
 </head>
 
 <body>
+  <header>
+    <h1>🏆 Interclasse 2026/2027</h1>
+    <p>Colégio Pomba D'Amizade</p>
+  </header>
 
-<header>
-  <h1>🏆 Interclasse 2026/2027</h1>
-  <p>Colégio Pomba D'Amizade</p>
-</header>
-
-<main class="container">
-
-  <div id="status" class="status">
-    🔄 A carregar dados...
-  </div>
-
-  <section class="card">
-    <h2>📊 Classificação por grupos</h2>
-
-    <div class="legenda">
-      <span><i class="bolinha verde"></i> Zona de apuramento</span>
-      <span><i class="bolinha vermelha"></i> Fora da zona de apuramento</span>
+  <main class="container">
+    <div id="status" class="status">
+      🔄 A carregar dados...
     </div>
 
-    <div id="classificacao">
-      <div class="vazio">A carregar classificação...</div>
-    </div>
-
-    <div class="atualizacao">
-      As duas primeiras equipas de cada grupo ocupam as vagas
-      de acesso aos quartos de final.
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>⚽ Jogos da competição</h2>
-
-    <h3 class="jogos-legenda">📅 Próximos jogos</h3>
-    <div id="proximos">
-      <div class="vazio">A carregar próximos jogos...</div>
-    </div>
-
-    <h3 class="jogos-legenda">🏆 Resultados</h3>
-    <div id="resultados">
-      <div class="vazio">A carregar resultados...</div>
-    </div>
-  </section>
-
-</main>
-
-<footer>
-  Interclasse 2026/2027 — Colégio Pomba D'Amizade
-  <br>
-  Atualização automática
-</footer>
-
-<script>
-"use strict";
-
-// ==========================================
-// CONFIGURAÇÃO
-// ==========================================
-
-const FASE_GRUPOS_ID = 6;
-const NUMERO_APURADAS = 2;
-const INTERVALO_ATUALIZACAO = 10000;
-const GRUPOS_OFICIAIS = ["A", "B", "C", "D"];
-
-const elementoClassificacao = document.getElementById("classificacao");
-const elementoProximos = document.getElementById("proximos");
-const elementoResultados = document.getElementById("resultados");
-const elementoStatus = document.getElementById("status");
-
-let clienteSupabase = null;
-let atualizacaoEmCurso = false;
-
-// ==========================================
-// MENSAGENS DE ERRO
-// ==========================================
-
-function mostrarErro(mensagem) {
-  console.error("Interclasse:", mensagem);
-
-  elementoStatus.className = "status erro";
-  elementoStatus.textContent = "🔴 " + mensagem;
-}
-
-function nomeErro(erro) {
-  return erro?.message || erro?.details || String(erro);
-}
-
-// ==========================================
-// FUNÇÕES AUXILIARES
-// ==========================================
-
-function escaparHTML(texto) {
-  if (texto === null || texto === undefined) return "";
-
-  return String(texto)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
-
-function numero(valor) {
-  const resultado = Number(valor);
-  return Number.isFinite(resultado) ? resultado : 0;
-}
-
-function formatarData(data) {
-  if (!data) return "";
-
-  const partes = String(data).split("-");
-
-  if (partes.length !== 3) return escaparHTML(data);
-
-  return `${partes[2]}/${partes[1]}/${partes[0]}`;
-}
-
-function obterGrupo(equipa) {
-  const grupo = String(equipa.grupo || "").trim().toUpperCase();
-  return grupo || "SEM GRUPO";
-}
-
-function normalizarID(id) {
-  return String(id);
-}
-
-function obterNomeFase(jogo, fases) {
-  const fase = fases.find(
-    f => normalizarID(f.id) === normalizarID(jogo.fase_id)
-  );
-
-  if (fase) return fase.nome;
-
-  const nomes = {
-    "6": "Fase de grupos",
-    "7": "Quartos de final",
-    "8": "Semifinais",
-    "9": "Final"
-  };
-
-  return nomes[normalizarID(jogo.fase_id)] || "Outros jogos";
-}
-
-function obterOrdemFase(jogo, fases) {
-  const fase = fases.find(
-    f => normalizarID(f.id) === normalizarID(jogo.fase_id)
-  );
-
-  return fase ? numero(fase.ordem) : 99;
-}
-
-function obterRodada(jogo) {
-  const campos = [
-    "rodada",
-    "jornada",
-    "numero_rodada",
-    "round",
-    "round_number"
-  ];
-
-  for (const campo of campos) {
-    const valor = jogo[campo];
-
-    if (
-      valor !== null &&
-      valor !== undefined &&
-      String(valor).trim() !== ""
-    ) {
-      return `Rodada ${valor}`;
-    }
-  }
-
-  return null;
-}
-
-function compararDatas(a, b) {
-  const dataA = `${a.data_jogo || "9999-12-31"} ${a.hora_jogo || ""}`;
-  const dataB = `${b.data_jogo || "9999-12-31"} ${b.hora_jogo || ""}`;
-
-  return dataA.localeCompare(dataB);
-}
-
-// ==========================================
-// ESTATÍSTICAS
-// ==========================================
-
-function criarEstatisticas(item) {
-  const gm = numero(item?.pontos_marcados);
-  const gs = numero(item?.pontos_sofridos);
-
-  return {
-    jogos: numero(item?.jogos),
-    vitorias: numero(item?.vitorias),
-    empates: numero(item?.empates),
-    derrotas: numero(item?.derrotas),
-    gm,
-    gs,
-    sg: gm - gs,
-    pontos: numero(item?.pontos)
-  };
-}
-
-// ==========================================
-// CONFRONTO DIRECTO
-// ==========================================
-
-function criarMiniClassificacao(equipasEmpatadas, jogos) {
-  const ids = new Set(
-    equipasEmpatadas.map(e => normalizarID(e.id))
-  );
-
-  const mini = new Map();
-
-  equipasEmpatadas.forEach(e => {
-    mini.set(normalizarID(e.id), {
-      pontos: 0,
-      gm: 0,
-      gs: 0,
-      sg: 0
-    });
-  });
-
-  jogos.forEach(jogo => {
-    if (normalizarID(jogo.fase_id) !== String(FASE_GRUPOS_ID)) return;
-    if (jogo.estado !== "terminado") return;
-
-    const casa = normalizarID(jogo.equipa_casa_id);
-    const fora = normalizarID(jogo.equipa_fora_id);
-
-    if (!ids.has(casa) || !ids.has(fora)) return;
-
-    if (
-      jogo.pontos_casa === null ||
-      jogo.pontos_casa === undefined ||
-      jogo.pontos_fora === null ||
-      jogo.pontos_fora === undefined
-    ) return;
-
-    const golosCasa = numero(jogo.pontos_casa);
-    const golosFora = numero(jogo.pontos_fora);
-
-    const estatisticasCasa = mini.get(casa);
-    const estatisticasFora = mini.get(fora);
-
-    estatisticasCasa.gm += golosCasa;
-    estatisticasCasa.gs += golosFora;
-
-    estatisticasFora.gm += golosFora;
-    estatisticasFora.gs += golosCasa;
-
-    if (golosCasa > golosFora) {
-      estatisticasCasa.pontos += 3;
-    } else if (golosFora > golosCasa) {
-      estatisticasFora.pontos += 3;
-    } else {
-      estatisticasCasa.pontos += 1;
-      estatisticasFora.pontos += 1;
-    }
-  });
-
-  mini.forEach(item => {
-    item.sg = item.gm - item.gs;
-  });
-
-  return mini;
-}
-
-// ==========================================
-// ORDENAÇÃO DA CLASSIFICAÇÃO
-// ==========================================
-
-function ordenarGrupo(equipas, jogos) {
-  const gruposPontos = new Map();
-
-  equipas.forEach(e => {
-    if (!gruposPontos.has(e.pontos)) {
-      gruposPontos.set(e.pontos, []);
-    }
-
-    gruposPontos.get(e.pontos).push(e);
-  });
-
-  const valoresPontos = [...gruposPontos.keys()]
-    .sort((a, b) => b - a);
-
-  const resultado = [];
-
-  valoresPontos.forEach(pontos => {
-    const empatadas = gruposPontos.get(pontos);
-    const mini = criarMiniClassificacao(empatadas, jogos);
-
-    empatadas.sort((a, b) => {
-      const estatisticasA = mini.get(normalizarID(a.id));
-      const estatisticasB = mini.get(normalizarID(b.id));
-
-      if (estatisticasB.pontos !== estatisticasA.pontos) {
-        return estatisticasB.pontos - estatisticasA.pontos;
-      }
-
-      if (estatisticasB.sg !== estatisticasA.sg) {
-        return estatisticasB.sg - estatisticasA.sg;
-      }
-
-      if (estatisticasB.gm !== estatisticasA.gm) {
-        return estatisticasB.gm - estatisticasA.gm;
-      }
-
-      if (b.sg !== a.sg) return b.sg - a.sg;
-      if (b.gm !== a.gm) return b.gm - a.gm;
-      if (b.vitorias !== a.vitorias) return b.vitorias - a.vitorias;
-
-      // Critério alfabético provisório, não oficial.
-      return a.nome.localeCompare(b.nome, "pt");
-    });
-
-    resultado.push(...empatadas);
-  });
-
-  return resultado;
-}
-
-// ==========================================
-// CLASSE DA SITUAÇÃO
-// ==========================================
-
-function apuradaClasse(apurada) {
-  return apurada ? "verde" : "vermelha";
-}
-
-// ==========================================
-// CLASSIFICAÇÃO POR GRUPOS
-// ==========================================
-
-function renderizarClassificacao(equipas, classificacao, jogos) {
-  if (!equipas || equipas.length === 0) {
-    elementoClassificacao.innerHTML = `
-      <div class="vazio">Nenhuma equipa registada.</div>
-    `;
-    return;
-  }
-
-  const mapaClassificacao = new Map();
-
-  classificacao.forEach(item => {
-    mapaClassificacao.set(normalizarID(item.equipa_id), item);
-  });
-
-  const grupos = new Map();
-
-  equipas.forEach(equipa => {
-    const grupo = obterGrupo(equipa);
-
-    if (!grupos.has(grupo)) grupos.set(grupo, []);
-
-    const estatisticas = criarEstatisticas(
-      mapaClassificacao.get(normalizarID(equipa.id))
-    );
-
-    grupos.get(grupo).push({
-      id: equipa.id,
-      nome: equipa.nome,
-      grupo,
-      ...estatisticas
-    });
-  });
-
-  const nomesGrupos = [...grupos.keys()].sort((a, b) => {
-    const ordemA = GRUPOS_OFICIAIS.indexOf(a);
-    const ordemB = GRUPOS_OFICIAIS.indexOf(b);
-
-    if (ordemA === -1 && ordemB === -1) return a.localeCompare(b);
-    if (ordemA === -1) return 1;
-    if (ordemB === -1) return -1;
-
-    return ordemA - ordemB;
-  });
-
-  elementoClassificacao.innerHTML = "";
-
-  nomesGrupos.forEach(nomeGrupo => {
-    const equipasGrupo = ordenarGrupo(grupos.get(nomeGrupo), jogos);
-    const card = document.createElement("div");
-
-    card.className = "grupo-card";
-
-    let linhas = "";
-
-    equipasGrupo.forEach((equipa, index) => {
-      const apurada = index < NUMERO_APURADAS;
-      const classe = apurada ? "apurada" : "eliminada";
-
-      const situacao = apurada
-        ? "Zona de apuramento"
-        : "Fora da zona";
-
-      linhas += `
-        <tr class="${classe}">
-          <td class="posicao">${index + 1}</td>
-          <td class="equipa">${escaparHTML(equipa.nome)}</td>
-          <td>${equipa.jogos}</td>
-          <td>${equipa.vitorias}</td>
-          <td>${equipa.empates}</td>
-          <td>${equipa.derrotas}</td>
-          <td>${equipa.gm}</td>
-          <td>${equipa.gs}</td>
-          <td>${equipa.sg}</td>
-          <td class="pontos">${equipa.pontos}</td>
-          <td>
-            <span class="situacao ${apuradaClasse(apurada)}">
-              ${situacao}
-            </span>
-          </td>
-        </tr>
-      `;
-    });
-
-    card.innerHTML = `
-      <div class="grupo-titulo">
-        <h3>Grupo ${escaparHTML(nomeGrupo)}</h3>
-        <small>${equipasGrupo.length} equipas</small>
+    <!-- MENU PRINCIPAL -->
+    <nav class="navegacao" aria-label="Navegação da competição">
+      <button class="nav-btn active" data-pagina="classificacao">
+        📊 Classificação
+      </button>
+
+      <button class="nav-btn" data-pagina="apuramento">
+        🏅 Apuramento
+      </button>
+
+      <button class="nav-btn" data-pagina="jogos">
+        ⚽ Jogos
+      </button>
+
+      <button class="nav-btn" data-pagina="resultados">
+        🏆 Resultados
+      </button>
+    </nav>
+
+    <!-- PÁGINA CLASSIFICAÇÃO -->
+    <section id="pagina-classificacao" class="pagina active">
+      <div class="card">
+        <h2>📊 Classificação por grupos</h2>
+
+        <p class="descricao">
+          Acompanhe os pontos e a posição de cada equipa.
+        </p>
+
+        <div class="legenda">
+          <span>
+            <i class="bolinha verde"></i>
+            Apurada oficialmente ou zona provisória
+          </span>
+
+          <span>
+            <i class="bolinha vermelha"></i>
+            Fora da zona de apuramento
+          </span>
+        </div>
+
+        <div id="classificacao">
+          <div class="vazio">A carregar classificação...</div>
+        </div>
+
+        <div class="atualizacao">
+          Nos grupos fechados, o apuramento é oficial.
+          Nos grupos abertos, a zona de apuramento é apenas provisória.
+        </div>
       </div>
+    </section>
 
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>Pos</th>
-              <th>Equipa</th>
-              <th>PJ</th>
-              <th>V</th>
-              <th>E</th>
-              <th>D</th>
-              <th>GM</th>
-              <th>GS</th>
-              <th>SG</th>
-              <th>PTS</th>
-              <th>Situação</th>
-            </tr>
-          </thead>
-          <tbody>${linhas}</tbody>
-        </table>
+    <!-- PÁGINA APURAMENTO -->
+    <section id="pagina-apuramento" class="pagina">
+      <div class="card">
+        <h2>🏅 Equipas apuradas</h2>
+
+        <p class="descricao">
+          Consulta as equipas que garantiram oficialmente a passagem
+          à fase seguinte.
+        </p>
+
+        <div id="apuramento">
+          <div class="vazio">A carregar apuramento...</div>
+        </div>
+
+        <div class="nota-apuramento">
+          Apenas grupos fechados no painel administrativo apresentam
+          equipas oficialmente apuradas.
+        </div>
       </div>
-    `;
+    </section>
 
-    elementoClassificacao.appendChild(card);
-  });
-}
+    <!-- PÁGINA JOGOS -->
+    <section id="pagina-jogos" class="pagina">
+      <div class="card">
+        <h2>⚽ Próximos jogos</h2>
 
-// ==========================================
-// ORGANIZAÇÃO DOS JOGOS
-// ==========================================
+        <p class="descricao">
+          Escolhe a fase para encontrar rapidamente o jogo que procuras.
+        </p>
 
-function agruparJogos(jogos, fases, equipas) {
-  const grupos = new Map();
+        <div class="filtros-fase" id="filtros-proximos">
+          <button class="fase-btn active" data-filtro="todos">Todas</button>
+          <button class="fase-btn" data-filtro="6">Grupos</button>
+          <button class="fase-btn" data-filtro="7">Quartos</button>
+          <button class="fase-btn" data-filtro="8">Semifinais</button>
+          <button class="fase-btn" data-filtro="9">Final</button>
+        </div>
 
-  jogos.forEach(jogo => {
-    const fase = obterNomeFase(jogo, fases);
+        <div id="proximos">
+          <div class="vazio">A carregar próximos jogos...</div>
+        </div>
+      </div>
+    </section>
 
-    const equipaCasa = equipas.find(
-      e => normalizarID(e.id) === normalizarID(jogo.equipa_casa_id)
-    );
+    <!-- PÁGINA RESULTADOS -->
+    <section id="pagina-resultados" class="pagina">
+      <div class="card">
+        <h2>🏆 Resultados</h2>
 
-    const grupo = equipaCasa ? obterGrupo(equipaCasa) : null;
-    const rodada = obterRodada(jogo);
+        <p class="descricao">
+          Consulta os jogos terminados e os seus resultados.
+        </p>
 
-    const chave = `${fase}||${rodada || "sem-rodada"}||${grupo || ""}`;
+        <div class="filtros-fase" id="filtros-resultados">
+          <button class="fase-btn active" data-filtro="todos">Todas</button>
+          <button class="fase-btn" data-filtro="6">Grupos</button>
+          <button class="fase-btn" data-filtro="7">Quartos</button>
+          <button class="fase-btn" data-filtro="8">Semifinais</button>
+          <button class="fase-btn" data-filtro="9">Final</button>
+        </div>
 
-    if (!grupos.has(chave)) {
-      grupos.set(chave, {
-        fase,
-        rodada,
-        grupo,
-        jogos: []
+        <div id="resultados">
+          <div class="vazio">A carregar resultados...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Interclasse 2026/2027 — Colégio Pomba D'Amizade
+    <br>
+    Atualização automática
+  </footer>
+
+  <script>
+    "use strict";
+
+    // ==========================================
+    // CONFIGURAÇÃO
+    // ==========================================
+
+    const FASE_GRUPOS_ID = 6;
+    const NUMERO_APURADAS = 2;
+    const INTERVALO_ATUALIZACAO = 10000;
+    const GRUPOS_OFICIAIS = ["A", "B", "C", "D"];
+
+    const elementoClassificacao = document.getElementById("classificacao");
+    const elementoApuramento = document.getElementById("apuramento");
+    const elementoProximos = document.getElementById("proximos");
+    const elementoResultados = document.getElementById("resultados");
+    const elementoStatus = document.getElementById("status");
+
+    let clienteSupabase = null;
+    let atualizacaoEmCurso = false;
+
+    let dadosEquipas = [];
+    let dadosJogos = [];
+    let dadosFases = [];
+
+    let filtroProximos = "todos";
+    let filtroResultados = "todos";
+
+    // ==========================================
+    // NAVEGAÇÃO ENTRE PÁGINAS
+    // ==========================================
+
+    function abrirPagina(nomePagina) {
+      document.querySelectorAll(".pagina").forEach(pagina => {
+        pagina.classList.remove("active");
+      });
+
+      document.querySelectorAll(".nav-btn").forEach(botao => {
+        botao.classList.remove("active");
+      });
+
+      const pagina = document.getElementById(
+        "pagina-" + nomePagina
+      );
+
+      const botao = document.querySelector(
+        `.nav-btn[data-pagina="${nomePagina}"]`
+      );
+
+      if (pagina) pagina.classList.add("active");
+      if (botao) botao.classList.add("active");
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
       });
     }
 
-    grupos.get(chave).jogos.push(jogo);
-  });
-
-  return [...grupos.values()];
-}
-
-// ==========================================
-// APRESENTAÇÃO DE CADA JOGO
-// ==========================================
-
-function renderizarJogo(jogo, equipas) {
-  const equipaCasa = equipas.find(
-    e => normalizarID(e.id) === normalizarID(jogo.equipa_casa_id)
-  );
-
-  const equipaFora = equipas.find(
-    e => normalizarID(e.id) === normalizarID(jogo.equipa_fora_id)
-  );
-
-  const nomeCasa = equipaCasa ? equipaCasa.nome : "Equipa";
-  const nomeFora = equipaFora ? equipaFora.nome : "Equipa";
-
-  const terminado = jogo.estado === "terminado";
-  const emAndamento = jogo.estado === "em_andamento";
-
-  const resultado = terminado
-    ? `${numero(jogo.pontos_casa)} - ${numero(jogo.pontos_fora)}`
-    : "vs";
-
-  const data = jogo.data_jogo ? formatarData(jogo.data_jogo) : "";
-  const hora = jogo.hora_jogo
-    ? String(jogo.hora_jogo).substring(0, 5)
-    : "";
-
-  let classeEstado = "agendado";
-  let textoEstado = "Agendado";
-
-  if (terminado) {
-    classeEstado = "terminado";
-    textoEstado = "Terminado";
-  } else if (emAndamento) {
-    classeEstado = "em-andamento";
-    textoEstado = "Em andamento";
-  } else if (jogo.estado) {
-    textoEstado = String(jogo.estado).replace(/_/g, " ");
-  }
-
-  // Mostrar MVP somente em jogos terminados e com nome preenchido.
-  const nomeMVP = String(jogo.mvp_nome || "").trim();
-
-  const blocoMVP = terminado && nomeMVP
-    ? `
-      <div class="mvp-publico">
-        🏅 MVP — ${escaparHTML(nomeMVP)}
-      </div>
-    `
-    : "";
-
-  const div = document.createElement("div");
-  div.className = "jogo";
-
-  div.innerHTML = `
-    <div class="equipas-jogo">
-      <div class="equipa-jogo">${escaparHTML(nomeCasa)}</div>
-      <div class="equipa-jogo">${escaparHTML(nomeFora)}</div>
-
-      ${
-        data || hora
-          ? `<small>${data}${hora ? " • " + hora : ""}</small>`
-          : ""
-      }
-
-      ${
-        jogo.local
-          ? `<div><small>📍 ${escaparHTML(jogo.local)}</small></div>`
-          : ""
-      }
-
-      ${blocoMVP}
-    </div>
-
-    <div class="resultado">${resultado}</div>
-
-    <div>
-      <span class="estado ${classeEstado}">
-        ${escaparHTML(textoEstado)}
-      </span>
-    </div>
-  `;
-
-  return div;
-}
-
-// ==========================================
-// LISTAS DE JOGOS
-// ==========================================
-
-function renderizarListaJogos(jogos, fases, equipas, destino) {
-  destino.innerHTML = "";
-
-  if (!jogos || jogos.length === 0) {
-    destino.innerHTML = `
-      <div class="vazio">Nenhum jogo encontrado.</div>
-    `;
-    return;
-  }
-
-  const grupos = agruparJogos(jogos, fases, equipas);
-
-  grupos.sort((a, b) => {
-    const jogoA = a.jogos[0];
-    const jogoB = b.jogos[0];
-
-    const faseA = obterOrdemFase(jogoA, fases);
-    const faseB = obterOrdemFase(jogoB, fases);
-
-    if (faseA !== faseB) return faseA - faseB;
-
-    return compararDatas(jogoA, jogoB);
-  });
-
-  grupos.forEach(grupo => {
-    const secao = document.createElement("div");
-    const titulo = document.createElement("div");
-
-    titulo.className = "fase-titulo";
-    titulo.textContent = grupo.fase;
-
-    secao.appendChild(titulo);
-
-    if (grupo.rodada) {
-      const rodada = document.createElement("div");
-      rodada.className = "rodada-titulo";
-      rodada.textContent = grupo.rodada;
-      secao.appendChild(rodada);
-    }
-
-    if (grupo.grupo && grupo.fase === "Fase de grupos") {
-      const identificacao = document.createElement("div");
-      identificacao.className = "rodada-titulo";
-      identificacao.textContent = `Grupo ${grupo.grupo}`;
-      secao.appendChild(identificacao);
-    }
-
-    grupo.jogos.sort(compararDatas);
-
-    grupo.jogos.forEach(jogo => {
-      secao.appendChild(renderizarJogo(jogo, equipas));
+    document.querySelectorAll(".nav-btn").forEach(botao => {
+      botao.addEventListener("click", () => {
+        abrirPagina(botao.dataset.pagina);
+      });
     });
 
-    destino.appendChild(secao);
-  });
-}
+    // ==========================================
+    // FILTROS DAS FASES
+    // ==========================================
 
-// ==========================================
-// CONSULTAS AO SUPABASE
-// ==========================================
+    function configurarFiltros(containerId, tipo) {
+      const container = document.getElementById(containerId);
 
-async function consultarTabela(tabela, consulta) {
-  const { data, error } = await consulta;
+      container.querySelectorAll(".fase-btn").forEach(botao => {
+        botao.addEventListener("click", () => {
+          container.querySelectorAll(".fase-btn").forEach(item => {
+            item.classList.remove("active");
+          });
 
-  if (error) {
-    console.error(`Erro na tabela ${tabela}:`, error);
-    throw new Error(`Erro na tabela "${tabela}": ${nomeErro(error)}`);
-  }
+          botao.classList.add("active");
 
-  return data || [];
-}
+          if (tipo === "proximos") {
+            filtroProximos = botao.dataset.filtro;
+            renderizarJogosAtuais();
+          } else {
+            filtroResultados = botao.dataset.filtro;
+            renderizarResultadosAtuais();
+          }
+        });
+      });
+    }
 
-// ==========================================
-// CARREGAMENTO DOS DADOS
-// ==========================================
+    configurarFiltros("filtros-proximos", "proximos");
+    configurarFiltros("filtros-resultados", "resultados");
 
-async function carregarTudo() {
-  if (atualizacaoEmCurso) return;
+    // ==========================================
+    // MENSAGENS E AUXILIARES
+    // ==========================================
 
-  atualizacaoEmCurso = true;
+    function mostrarErro(mensagem) {
+      console.error("Interclasse:", mensagem);
+      elementoStatus.className = "status erro";
+      elementoStatus.textContent = "🔴 " + mensagem;
+    }
 
-  elementoStatus.className = "status";
-  elementoStatus.textContent = "🔄 A atualizar dados...";
+    function nomeErro(erro) {
+      return erro?.message || erro?.details || String(erro);
+    }
 
-  try {
-    const [
-      equipas,
-      classificacao,
-      jogos,
-      fases
-    ] = await Promise.all([
-      consultarTabela(
-        "equipas",
-        clienteSupabase
-          .from("equipas")
-          .select("id, nome, grupo")
-      ),
+    function escaparHTML(texto) {
+      if (texto === null || texto === undefined) return "";
 
-      consultarTabela(
-        "classificacao",
-        clienteSupabase
-          .from("classificacao")
-          .select(`
-            equipa_id,
-            jogos,
-            vitorias,
-            empates,
-            derrotas,
-            pontos_marcados,
-            pontos_sofridos,
-            pontos
-          `)
-      ),
+      return String(texto)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
 
-      consultarTabela(
-        "jogos",
-        clienteSupabase
-          .from("jogos")
-          .select("*")
-      ),
+    function numero(valor) {
+      const resultado = Number(valor);
+      return Number.isFinite(resultado) ? resultado : 0;
+    }
 
-      consultarTabela(
-        "fases",
-        clienteSupabase
-          .from("fases")
-          .select("id, nome, ordem")
-      )
-    ]);
+    function normalizarID(id) {
+      return String(id);
+    }
 
-    renderizarClassificacao(equipas, classificacao, jogos);
+    function formatarData(data) {
+      if (!data) return "";
 
-    const proximos = jogos.filter(
-      jogo => jogo.estado !== "terminado"
-    );
+      const partes = String(data).split("-");
 
-    const resultados = jogos.filter(
-      jogo => jogo.estado === "terminado"
-    );
+      if (partes.length !== 3) {
+        return escaparHTML(data);
+      }
 
-    proximos.sort(compararDatas);
-    resultados.sort((a, b) => compararDatas(b, a));
+      return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
 
-    renderizarListaJogos(
-      proximos,
-      fases,
-      equipas,
-      elementoProximos
-    );
+    function obterGrupo(equipa) {
+      const grupo = String(equipa.grupo || "")
+        .trim()
+        .toUpperCase();
 
-    renderizarListaJogos(
-      resultados,
-      fases,
-      equipas,
-      elementoResultados
-    );
+      return grupo || "SEM GRUPO";
+    }
 
-    elementoStatus.className = "status ok";
-    elementoStatus.textContent = "🟢 Dados atualizados com sucesso";
+    function obterNomeFase(jogo, fases) {
+      const fase = fases.find(
+        f => normalizarID(f.id) === normalizarID(jogo.fase_id)
+      );
 
-  } catch (erro) {
-    console.error("Erro ao carregar Interclasse:", erro);
+      if (fase) return fase.nome;
 
-    mostrarErro(nomeErro(erro));
+      const nomes = {
+        "6": "Fase de grupos",
+        "7": "Quartos de final",
+        "8": "Semifinais",
+        "9": "Final"
+      };
 
-  } finally {
-    atualizacaoEmCurso = false;
-  }
-}
+      return nomes[normalizarID(jogo.fase_id)] || "Outros jogos";
+    }
 
-// ==========================================
-// INICIALIZAÇÃO
-// ==========================================
+    function obterOrdemFase(jogo, fases) {
+      const fase = fases.find(
+        f => normalizarID(f.id) === normalizarID(jogo.fase_id)
+      );
 
-function iniciarInterclasse() {
-  if (
-    typeof SUPABASE_URL === "undefined" ||
-    typeof SUPABASE_ANON_KEY === "undefined"
-  ) {
-    mostrarErro("Configuração do Supabase não encontrada. Verifique o config.js.");
-    return;
-  }
+      return fase ? numero(fase.ordem) : 99;
+    }
 
-  if (
-    !window.supabase ||
-    typeof window.supabase.createClient !== "function"
-  ) {
-    mostrarErro("Biblioteca do Supabase não foi carregada.");
-    return;
-  }
+    function obterRodada(jogo) {
+      const campos = [
+        "rodada",
+        "jornada",
+        "numero_rodada",
+        "round",
+        "round_number"
+      ];
 
-  try {
-    clienteSupabase = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_ANON_KEY
-    );
+      for (const campo of campos) {
+        const valor = jogo[campo];
 
-    carregarTudo();
+        if (
+          valor !== null &&
+          valor !== undefined &&
+          String(valor).trim() !== ""
+        ) {
+          return `Rodada ${valor}`;
+        }
+      }
 
-    setInterval(
-      carregarTudo,
-      INTERVALO_ATUALIZACAO
-    );
+      return null;
+    }
 
-  } catch (erro) {
-    mostrarErro("Não foi possível iniciar o Supabase: " + nomeErro(erro));
-  }
-}
+    function compararDatas(a, b) {
+      const dataA =
+        `${a.data_jogo || "9999-12-31"} ${a.hora_jogo || ""}`;
 
-iniciarInterclasse();
+      const dataB =
+        `${b.data_jogo || "9999-12-31"} ${b.hora_jogo || ""}`;
 
-</script>
+      return dataA.localeCompare(dataB);
+    }
 
+    function encontrarEquipa(equipas, id) {
+      return equipas.find(
+        equipa => normalizarID(equipa.id) === normalizarID(id)
+      );
+    }
+
+    // ==========================================
+    // ESTATÍSTICAS
+    // ==========================================
+
+    function criarEstatisticas(item) {
+      const gm = numero(item?.pontos_marcados);
+      const gs = numero(item?.pontos_sofridos);
+
+      return {
+        jogos: numero(item?.jogos),
+        vitorias: numero(item?.vitorias),
+        empates: numero(item?.empates),
+        derrotas: numero(item?.derrotas),
+        gm,
+        gs,
+        sg: gm - gs,
+        pontos: numero(item?.pontos)
+      };
+    }
+
+    // ==========================================
+    // ORDENAÇÃO DA CLASSIFICAÇÃO
+    // Critérios: pontos, saldo, marcados,
+    // sofridos (menos é melhor), vitórias.
+    // Não utiliza confronto directo.
+    // ==========================================
+
+    function ordenarGrupo(equipas) {
+      return [...equipas].sort((a, b) => {
+        if (b.pontos !== a.pontos) {
+          return b.pontos - a.pontos;
+        }
+
+        if (b.sg !== a.sg) {
+          return b.sg - a.sg;
+        }
+
+        if (b.gm !== a.gm) {
+          return b.gm - a.gm;
+        }
+
+        if (a.gs !== b.gs) {
+          return a.gs - b.gs;
+        }
+
+        if (b.vitorias !== a.vitorias) {
+          return b.vitorias - a.vitorias;
+        }
+
+        // Apenas ordenação visual provisória.
+        // Igualdade total deve ser resolvida manualmente.
+        return a.nome.localeCompare(b.nome, "pt");
+      });
+    }
+
+    // ==========================================
+    // APURAMENTO OFICIAL
+    // ==========================================
+
+    function criarMapaApuramento(apuramento) {
+      const mapa = new Map();
+
+      (apuramento || []).forEach(registo => {
+        if (
+          String(registo.estado).toLowerCase() !== "fechado"
+        ) {
+          return;
+        }
+
+        const grupo = String(registo.grupo || "")
+          .trim()
+          .toUpperCase();
+
+        if (!grupo) return;
+
+        mapa.set(grupo, {
+          estado: "fechado",
+          modo: registo.modo_fechamento,
+          primeiro: registo.primeiro_apurado_id,
+          segundo: registo.segundo_apurado_id
+        });
+      });
+
+      return mapa;
+    }
+
+    // ==========================================
+    // RENDER CLASSIFICAÇÃO
+    // ==========================================
+
+    function renderizarClassificacao(equipas, classificacao, apuramento) {
+      if (!equipas || equipas.length === 0) {
+        elementoClassificacao.innerHTML =
+          '<div class="vazio">Nenhuma equipa registada.</div>';
+        return;
+      }
+
+      const mapaClassificacao = new Map();
+
+      classificacao.forEach(item => {
+        mapaClassificacao.set(
+          normalizarID(item.equipa_id),
+          item
+        );
+      });
+
+      const mapaApuramento = criarMapaApuramento(apuramento);
+      const grupos = new Map();
+
+      equipas.forEach(equipa => {
+        const grupo = obterGrupo(equipa);
+
+        if (!grupos.has(grupo)) {
+          grupos.set(grupo, []);
+        }
+
+        const estatisticas = criarEstatisticas(
+          mapaClassificacao.get(normalizarID(equipa.id))
+        );
+
+        grupos.get(grupo).push({
+          id: equipa.id,
+          nome: equipa.nome,
+          grupo,
+          ...estatisticas
+        });
+      });
+
+      const nomesGrupos = [...grupos.keys()].sort((a, b) => {
+        const ordemA = GRUPOS_OFICIAIS.indexOf(a);
+        const ordemB = GRUPOS_OFICIAIS.indexOf(b);
+
+        if (ordemA === -1 && ordemB === -1) {
+          return a.localeCompare(b);
+        }
+
+        if (ordemA === -1) return 1;
+        if (ordemB === -1) return -1;
+
+        return ordemA - ordemB;
+      });
+
+      elementoClassificacao.innerHTML = "";
+
+      nomesGrupos.forEach(nomeGrupo => {
+        const equipasGrupo = ordenarGrupo(grupos.get(nomeGrupo));
+        const registo = mapaApuramento.get(nomeGrupo);
+        const grupoFechado = Boolean(registo);
+
+        const idsOficiais = grupoFechado
+          ? new Set([
+              normalizarID(registo.primeiro),
+              normalizarID(registo.segundo)
+            ])
+          : new Set();
+
+        const card = document.createElement("div");
+        card.className = "grupo-card";
+
+        let linhas = "";
+
+        equipasGrupo.forEach((equipa, index) => {
+          let apurada;
+          let situacao;
+
+          if (grupoFechado) {
+            apurada = idsOficiais.has(normalizarID(equipa.id));
+            situacao = apurada
+              ? "Apurada oficialmente"
+              : "Não apurada";
+          } else {
+            apurada = index < NUMERO_APURADAS;
+            situacao = apurada
+              ? "Zona provisória"
+              : "Fora da zona";
+          }
+
+          const classe = apurada ? "apurada" : "eliminada";
+          const classeSituacao = apurada ? "verde" : "vermelha";
+
+          linhas += `
+            <tr class="${classe}">
+              <td>${index + 1}</td>
+              <td class="equipa">${escaparHTML(equipa.nome)}</td>
+              <td>${equipa.jogos}</td>
+              <td>${equipa.vitorias}</td>
+              <td>${equipa.empates}</td>
+              <td>${equipa.derrotas}</td>
+              <td>${equipa.gm}</td>
+              <td>${equipa.gs}</td>
+              <td>${equipa.sg}</td>
+              <td class="pontos">${equipa.pontos}</td>
+              <td>
+                <span class="situacao ${classeSituacao}">
+                  ${situacao}
+                </span>
+              </td>
+            </tr>
+          `;
+        });
+
+        const estadoGrupo = grupoFechado
+          ? "Apuramento fechado"
+          : "Apuramento aberto";
+
+        card.innerHTML = `
+          <div class="grupo-titulo">
+            <h3>Grupo ${escaparHTML(nomeGrupo)}</h3>
+            <small>${equipasGrupo.length} equipas • ${estadoGrupo}</small>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pos</th>
+                  <th>Equipa</th>
+                  <th>PJ</th>
+                  <th>V</th>
+                  <th>E</th>
+                  <th>D</th>
+                  <th>GM</th>
+                  <th>GS</th>
+                  <th>SG</th>
+                  <th>PTS</th>
+                  <th>Situação</th>
+                </tr>
+              </thead>
+              <tbody>${linhas}</tbody>
+            </table>
+          </div>
+        `;
+
+        elementoClassificacao.appendChild(card);
+      });
+    }
+
+    // ==========================================
+    // RENDER APURAMENTO
+    // ==========================================
+
+    function renderizarApuramento(apuramento, equipas) {
+      elementoApuramento.innerHTML = "";
+
+      if (!apuramento) {
+        elementoApuramento.innerHTML = `
+          <div class="status erro">
+            Não foi possível consultar o apuramento.
+            Verifique a política de leitura pública da tabela
+            apuramento_grupos no Supabase.
+          </div>
+        `;
+        return;
+      }
+
+      const mapaApuramento = criarMapaApuramento(apuramento);
+
+      GRUPOS_OFICIAIS.forEach(grupo => {
+        const registo = mapaApuramento.get(grupo);
+        const card = document.createElement("div");
+
+        card.className = "apuramento-grupo";
+
+        if (!registo) {
+          card.innerHTML = `
+            <div class="apuramento-cabecalho">
+              <h3>Grupo ${grupo}</h3>
+              <span class="apuramento-aberto">
+                Por confirmar
+              </span>
+            </div>
+
+            <div class="vazio">
+              Este grupo ainda não foi fechado oficialmente.
+            </div>
+          `;
+
+          elementoApuramento.appendChild(card);
+          return;
+        }
+
+        const primeiro = encontrarEquipa(
+          equipas,
+          registo.primeiro
+        );
+
+        const segundo = encontrarEquipa(
+          equipas,
+          registo.segundo
+        );
+
+        const nomePrimeiro = primeiro
+          ? primeiro.nome
+          : "Equipa não encontrada";
+
+        const nomeSegundo = segundo
+          ? segundo.nome
+          : "Equipa não encontrada";
+
+        const modo = String(registo.modo || "")
+          .toLowerCase() === "manual"
+          ? "Fechado manualmente"
+          : "Fechado automaticamente";
+
+        card.innerHTML = `
+          <div class="apuramento-cabecalho">
+            <h3>Grupo ${grupo}</h3>
+            <span class="apuramento-fechado">
+              Apuramento oficial
+            </span>
+          </div>
+
+          <div class="apuradas-lista">
+            <div class="apurada-equipa">
+              <small>1.º APURADO</small>
+              ${escaparHTML(nomePrimeiro)}
+            </div>
+
+            <div class="apurada-equipa">
+              <small>2.º APURADO</small>
+              ${escaparHTML(nomeSegundo)}
+            </div>
+          </div>
+
+          <div class="nota-apuramento">
+            ${escaparHTML(modo)}
+          </div>
+        `;
+
+        elementoApuramento.appendChild(card);
+      });
+    }
+
+    // ==========================================
+    // AGRUPAR JOGOS
+    // ==========================================
+
+    function agruparJogos(jogos, fases, equipas) {
+      const grupos = new Map();
+
+      jogos.forEach(jogo => {
+        const fase = obterNomeFase(jogo, fases);
+        const equipaCasa = encontrarEquipa(
+          equipas,
+          jogo.equipa_casa_id
+        );
+
+        const grupo = equipaCasa
+          ? obterGrupo(equipaCasa)
+          : null;
+
+        const rodada = obterRodada(jogo);
+        const chave = `${fase}||${rodada || "sem-rodada"}||${grupo || ""}`;
+
+        if (!grupos.has(chave)) {
+          grupos.set(chave, {
+            fase,
+            rodada,
+            grupo,
+            jogos: []
+          });
+        }
+
+        grupos.get(chave).jogos.push(jogo);
+      });
+
+      return [...grupos.values()];
+    }
+
+    // ==========================================
+    // RENDER JOGO
+    // ==========================================
+
+    function renderizarJogo(jogo, equipas) {
+      const equipaCasa = encontrarEquipa(
+        equipas,
+        jogo.equipa_casa_id
+      );
+
+      const equipaFora = encontrarEquipa(
+        equipas,
+        jogo.equipa_fora_id
+      );
+
+      const nomeCasa = equipaCasa
+        ? equipaCasa.nome
+        : "Equipa";
+
+      const nomeFora = equipaFora
+        ? equipaFora.nome
+        : "Equipa";
+
+      const terminado = jogo.estado === "terminado";
+      const emAndamento = jogo.estado === "em_andamento";
+
+      const resultado = terminado
+        ? `${numero(jogo.pontos_casa)} - ${numero(jogo.pontos_fora)}`
+        : "vs";
+
+      const data = jogo.data_jogo
+        ? formatarData(jogo.data_jogo)
+        : "";
+
+      const hora = jogo.hora_jogo
+        ? String(jogo.hora_jogo).substring(0, 5)
+        : "";
+
+      let classeEstado = "agendado";
+      let textoEstado = "Agendado";
+
+      if (terminado) {
+        classeEstado = "terminado";
+        textoEstado = "Terminado";
+      } else if (emAndamento) {
+        classeEstado = "em-andamento";
+        textoEstado = "Em andamento";
+      } else if (jogo.estado) {
+        textoEstado = String(jogo.estado).replace(/_/g, " ");
+      }
+
+      const nomeMVP = String(jogo.mvp_nome || "").trim();
+
+      const blocoMVP = terminado && nomeMVP
+        ? `
+          <div class="mvp-publico">
+            🏅 MVP — ${escaparHTML(nomeMVP)}
+          </div>
+        `
+        : "";
+
+      const div = document.createElement("div");
+      div.className = "jogo";
+
+      div.innerHTML = `
+        <div class="equipas-jogo">
+          <div class="equipa-jogo">${escaparHTML(nomeCasa)}</div>
+          <div class="equipa-jogo">${escaparHTML(nomeFora)}</div>
+
+          ${
+            data || hora
+              ? `<small>${data}${hora ? " • " + hora : ""}</small>`
+              : ""
+          }
+
+          ${
+            jogo.local
+              ? `<div><small>📍 ${escaparHTML(jogo.local)}</small></div>`
+              : ""
+          }
+
+          ${blocoMVP}
+        </div>
+
+        <div class="resultado">${resultado}</div>
+
+        <div>
+          <span class="estado ${classeEstado}">
+            ${escaparHTML(textoEstado)}
+          </span>
+        </div>
+      `;
+
+      return div;
+    }
+
+    // ==========================================
+    // RENDER LISTAS POR FASE
+    // ==========================================
+
+    function renderizarListaJogos(jogos, fases, equipas, destino) {
+      destino.innerHTML = "";
+
+      if (!jogos || jogos.length === 0) {
+        destino.innerHTML =
+          '<div class="vazio">Nenhum jogo encontrado nesta fase.</div>';
+        return;
+      }
+
+      const grupos = agruparJogos(jogos, fases, equipas);
+
+      grupos.sort((a, b) => {
+        const jogoA = a.jogos[0];
+        const jogoB = b.jogos[0];
+
+        const faseA = obterOrdemFase(jogoA, fases);
+        const faseB = obterOrdemFase(jogoB, fases);
+
+        if (faseA !== faseB) {
+          return faseA - faseB;
+        }
+
+        return compararDatas(jogoA, jogoB);
+      });
+
+      grupos.forEach(grupo => {
+        const secao = document.createElement("div");
+        const titulo = document.createElement("div");
+
+        titulo.className = "fase-titulo";
+        titulo.textContent = grupo.fase;
+        secao.appendChild(titulo);
+
+        if (grupo.rodada) {
+          const rodada = document.createElement("div");
+          rodada.className = "rodada-titulo";
+          rodada.textContent = grupo.rodada;
+          secao.appendChild(rodada);
+        }
+
+        if (grupo.grupo && grupo.fase === "Fase de grupos") {
+          const identificacao = document.createElement("div");
+          identificacao.className = "rodada-titulo";
+          identificacao.textContent = `Grupo ${grupo.grupo}`;
+          secao.appendChild(identificacao);
+        }
+
+        grupo.jogos.sort(compararDatas);
+
+        grupo.jogos.forEach(jogo => {
+          secao.appendChild(renderizarJogo(jogo, equipas));
+        });
+
+        destino.appendChild(secao);
+      });
+    }
+
+    // ==========================================
+    // FILTRAR E RENDERIZAR PRÓXIMOS JOGOS
+    // ==========================================
+
+    function renderizarJogosAtuais() {
+      let jogos = dadosJogos.filter(
+        jogo => jogo.estado !== "terminado"
+      );
+
+      if (filtroProximos !== "todos") {
+        jogos = jogos.filter(
+          jogo => normalizarID(jogo.fase_id) === filtroProximos
+        );
+      }
+
+      jogos.sort(compararDatas);
+
+      renderizarListaJogos(
+        jogos,
+        dadosFases,
+        dadosEquipas,
+        elementoProximos
+      );
+    }
+
+    // ==========================================
+    // FILTRAR E RENDERIZAR RESULTADOS
+    // ==========================================
+
+    function renderizarResultadosAtuais() {
+      let jogos = dadosJogos.filter(
+        jogo => jogo.estado === "terminado"
+      );
+
+      if (filtroResultados !== "todos") {
+        jogos = jogos.filter(
+          jogo => normalizarID(jogo.fase_id) === filtroResultados
+        );
+      }
+
+      jogos.sort((a, b) => compararDatas(b, a));
+
+      renderizarListaJogos(
+        jogos,
+        dadosFases,
+        dadosEquipas,
+        elementoResultados
+      );
+    }
+
+    // ==========================================
+    // CONSULTAS AO SUPABASE
+    // ==========================================
+
+    async function consultarTabela(tabela, consulta) {
+      const { data, error } = await consulta;
+
+      if (error) {
+        console.error(`Erro na tabela ${tabela}:`, error);
+
+        throw new Error(
+          `Erro na tabela "${tabela}": ${nomeErro(error)}`
+        );
+      }
+
+      return data || [];
+    }
+
+    async function consultarApuramento() {
+      const { data, error } = await clienteSupabase
+        .from("apuramento_grupos")
+        .select(`
+          grupo,
+          estado,
+          modo_fechamento,
+          primeiro_apurado_id,
+          segundo_apurado_id
+        `);
+
+      if (error) {
+        console.error("Erro ao consultar apuramento:", error);
+        return null;
+      }
+
+      return data || [];
+    }
+
+    // ==========================================
+    // CARREGAMENTO DOS DADOS
+    // ==========================================
+
+    async function carregarTudo() {
+      if (atualizacaoEmCurso) return;
+
+      atualizacaoEmCurso = true;
+
+      elementoStatus.className = "status";
+      elementoStatus.textContent = "🔄 A atualizar dados...";
+
+      try {
+        const [
+          equipas,
+          classificacao,
+          jogos,
+          fases,
+          apuramento
+        ] = await Promise.all([
+          consultarTabela(
+            "equipas",
+            clienteSupabase
+              .from("equipas")
+              .select("id, nome, grupo")
+          ),
+
+          consultarTabela(
+            "classificacao",
+            clienteSupabase
+              .from("classificacao")
+              .select(`
+                equipa_id,
+                jogos,
+                vitorias,
+                empates,
+                derrotas,
+                pontos_marcados,
+                pontos_sofridos,
+                pontos
+              `)
+          ),
+
+          consultarTabela(
+            "jogos",
+            clienteSupabase
+              .from("jogos")
+              .select("*")
+          ),
+
+          consultarTabela(
+            "fases",
+            clienteSupabase
+              .from("fases")
+              .select("id, nome, ordem")
+          ),
+
+          consultarApuramento()
+        ]);
+
+        dadosEquipas = equipas;
+        dadosJogos = jogos;
+        dadosFases = fases;
+
+        renderizarClassificacao(
+          equipas,
+          classificacao,
+          apuramento
+        );
+
+        renderizarApuramento(
+          apuramento,
+          equipas
+        );
+
+        renderizarJogosAtuais();
+        renderizarResultadosAtuais();
+
+        elementoStatus.className = "status ok";
+        elementoStatus.textContent =
+          "🟢 Dados atualizados com sucesso";
+
+      } catch (erro) {
+        console.error("Erro ao carregar Interclasse:", erro);
+        mostrarErro(nomeErro(erro));
+
+      } finally {
+        atualizacaoEmCurso = false;
+      }
+    }
+
+    // ==========================================
+    // INICIALIZAÇÃO
+    // ==========================================
+
+    function iniciarInterclasse() {
+      if (
+        typeof SUPABASE_URL === "undefined" ||
+        typeof SUPABASE_ANON_KEY === "undefined"
+      ) {
+        mostrarErro(
+          "Configuração do Supabase não encontrada. Verifique o config.js."
+        );
+        return;
+      }
+
+      if (
+        !window.supabase ||
+        typeof window.supabase.createClient !== "function"
+      ) {
+        mostrarErro(
+          "Biblioteca do Supabase não foi carregada."
+        );
+        return;
+      }
+
+      try {
+        clienteSupabase = window.supabase.createClient(
+          SUPABASE_URL,
+          SUPABASE_ANON_KEY
+        );
+
+        carregarTudo();
+
+        setInterval(
+          carregarTudo,
+          INTERVALO_ATUALIZACAO
+        );
+
+      } catch (erro) {
+        mostrarErro(
+          "Não foi possível iniciar o Supabase: " + nomeErro(erro)
+        );
+      }
+    }
+
+    iniciarInterclasse();
+  </script>
 </body>
 </html>
