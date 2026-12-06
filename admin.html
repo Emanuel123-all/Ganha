@@ -169,7 +169,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <p>Na fase de grupos, apenas equipas deste grupo.</p>
 </div>
 
-<!-- Aviso separado: nunca substitui nem remove o campo do grupo -->
 <div id="avisoEquipasFase" class="info" hidden></div>
 
 <div class="linha">
@@ -181,7 +180,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div><label>Hora</label><input type="time" id="horaJogo"></div>
 </div>
 <input id="localJogo" placeholder="Local do jogo">
-<button class="btn-azul" onclick="adicionarJogo()">➕ Criar jogo</button>
+<button class="btn-azul" id="btnCriarJogo" onclick="adicionarJogo()">➕ Criar jogo</button>
 </div>
 
 <div class="caixa">
@@ -220,7 +219,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <footer class="rodape">Interclasse 2026/2027 · Painel de administração</footer>
 
 <script>
-let clienteSupabase=null,equipasCache=[],fasesCache=[],jogosCache=[],apuramentosCache=[],classificacaoCache=[];
+let clienteSupabase=null,
+equipasCache=[],
+fasesCache=[],
+jogosCache=[],
+apuramentosCache=[],
+classificacaoCache=[];
+
+/* Protecção contra cliques repetidos na criação de jogos */
+let criacaoJogoEmCurso=false;
 
 const IDS_FASES=[6,7,8,9],
 NOMES_FASES={6:"Fase de grupos",7:"Quartos de final",8:"Semifinais",9:"Final"},
@@ -262,8 +269,8 @@ let m=new Map(r.data.map(f=>[+f.id,f]));
 if(IDS_FASES.some(id=>!m.has(id)))throw Error("Fases 6, 7, 8 e 9 precisam existir.");
 fasesCache=IDS_FASES.map(id=>m.get(id));
 let s=document.getElementById("faseJogo");
-s.innerHTML=fasesCache.map(f=>`<option value="${f.id}">${escaparHTML(f.nome)}</option>`).join();
-document.getElementById("filtroFaseJogos").innerHTML='<option value="">Todas as fases</option>'+fasesCache.map(f=>`<option value="${f.id}">${escaparHTML(f.nome)}</option>`).join()
+s.innerHTML=fasesCache.map(f=>`<option value="${f.id}">${escaparHTML(f.nome)}</option>`).join("");
+document.getElementById("filtroFaseJogos").innerHTML='<option value="">Todas as fases</option>'+fasesCache.map(f=>`<option value="${f.id}">${escaparHTML(f.nome)}</option>`).join("")
 }
 
 function obterNomeFase(id){
@@ -280,11 +287,11 @@ return [...new Set([...GRUPOS,...equipasCache.map(e=>String(e.grupo||"").toUpper
 
 function selectGrupos(){
 let a=document.getElementById("grupoFiltroJogo"),v=a.value;
-a.innerHTML='<option value="">Seleccionar grupo</option>'+grupos().map(g=>`<option>${g}</option>`).join();
+a.innerHTML='<option value="">Seleccionar grupo</option>'+grupos().map(g=>`<option>${g}</option>`).join("");
 a.value=v;
 
 let b=document.getElementById("filtroGrupoJogos"),w=b.value;
-b.innerHTML='<option value="">Todos</option>'+grupos().map(g=>`<option>${g}</option>`).join();
+b.innerHTML='<option value="">Todos</option>'+grupos().map(g=>`<option>${g}</option>`).join("");
 b.value=w
 }
 
@@ -294,7 +301,7 @@ if(r.error)throw r.error;
 equipasCache=r.data||[];
 
 document.getElementById("listaEquipas").innerHTML=equipasCache.length?
-equipasCache.map(e=>`<div class="equipa"><b>${escaparHTML(e.nome)}</b><div class="info">Grupo ${escaparHTML(e.grupo||"-")} · ${escaparHTML(e.cor||"normal")}</div><button class="btn-vermelho" onclick="apagarEquipa(${+e.id})">Apagar</button></div>`).join():
+equipasCache.map(e=>`<div class="equipa"><b>${escaparHTML(e.nome)}</b><div class="info">Grupo ${escaparHTML(e.grupo||"-")} · ${escaparHTML(e.cor||"normal")}</div><button class="btn-vermelho" onclick="apagarEquipa(${+e.id})">Apagar</button></div>`).join(""):
 '<p class="vazio">Nenhuma equipa.</p>';
 
 selectGrupos();
@@ -317,10 +324,6 @@ if(fase===9)return equipasCache.filter(e=>vencedoresDaFase(8).includes(+e.id));
 return []
 }
 
-/* CORRECÇÃO DO BUG:
-   O aviso tem o seu próprio elemento.
-   Esta função já não altera o HTML de blocoGrupoJogo,
-   portanto grupoFiltroJogo nunca é removido. */
 function atualizarSelectsEquipas(){
 const fase=+document.getElementById("faseJogo").value;
 const grupo=document.getElementById("grupoFiltroJogo").value;
@@ -337,7 +340,7 @@ lista=lista.filter(e=>!grupo||String(e.grupo||"").toUpperCase()===grupo)
 
 const opcoes=
 '<option value="">Selecionar equipa</option>'+
-lista.map(e=>`<option value="${e.id}">${escaparHTML(e.nome)} · ${escaparHTML(e.grupo||"Sem grupo")}</option>`).join();
+lista.map(e=>`<option value="${e.id}">${escaparHTML(e.nome)} · ${escaparHTML(e.grupo||"Sem grupo")}</option>`).join("");
 
 ["equipaCasa","equipaFora"].forEach(id=>{
 document.getElementById(id).innerHTML=opcoes
@@ -384,17 +387,70 @@ await recalcularClassificacao();
 await carregarDados()
 }
 
+/*
+ * Criação protegida:
+ * 1. Bloqueia cliques repetidos no mesmo painel.
+ * 2. Consulta os jogos directamente no Supabase, não apenas a cache.
+ * 3. Insere uma única vez.
+ * 4. Actualiza os dados depois da confirmação.
+ * 5. Se houver erro de rede, não tenta inserir novamente automaticamente.
+ */
 async function adicionarJogo(){
+if(criacaoJogoEmCurso)return;
+
+criacaoJogoEmCurso=true;
+
+const btn=document.getElementById("btnCriarJogo");
+const textoOriginal=btn.textContent;
+
+btn.disabled=true;
+btn.textContent="⏳ A criar jogo...";
+
+try{
 let fase=+document.getElementById("faseJogo").value,
 c=+document.getElementById("equipaCasa").value,
 f=+document.getElementById("equipaFora").value,
 g=document.getElementById("grupoFiltroJogo").value;
 
-if(!c||!f||c===f)return alert("Selecciona duas equipas diferentes.");
-if(fase===6&&(!g||obterNomeGrupoEquipa(c)!==g||obterNomeGrupoEquipa(f)!==g))return alert("As duas equipas devem ser do grupo escolhido.");
-if(fase>6&&(!elegiveis(fase).some(e=>+e.id===c)||!elegiveis(fase).some(e=>+e.id===f)))return alert("Só podes seleccionar equipas qualificadas/vencedoras da fase anterior.");
+if(!c||!f||c===f){
+alert("Selecciona duas equipas diferentes.");
+return
+}
 
-if(jogosCache.some(j=>+j.fase_id===fase&&((+j.equipa_casa_id===c&&+j.equipa_fora_id===f)||(+j.equipa_casa_id===f&&+j.equipa_fora_id===c))))return alert("Esta partida já existe nesta fase.");
+if(fase===6&&(!g||obterNomeGrupoEquipa(c)!==g||obterNomeGrupoEquipa(f)!==g)){
+alert("As duas equipas devem ser do grupo escolhido.");
+return
+}
+
+if(fase>6&&(!elegiveis(fase).some(e=>+e.id===c)||!elegiveis(fase).some(e=>+e.id===f))){
+alert("Só podes seleccionar equipas qualificadas/vencedoras da fase anterior.");
+return
+}
+
+/* Verificação no banco para evitar depender de jogosCache desactualizada */
+mostrarMensagem("A verificar se esta partida já existe...");
+
+let consulta=await clienteSupabase
+.from("jogos")
+.select("id,equipa_casa_id,equipa_fora_id")
+.eq("fase_id",fase);
+
+if(consulta.error){
+throw Error("Não foi possível verificar os jogos existentes. Não foi criado nenhum jogo. "+consulta.error.message)
+}
+
+let existente=(consulta.data||[]).find(j=>
+(+j.equipa_casa_id===c&&+j.equipa_fora_id===f)||
+(+j.equipa_casa_id===f&&+j.equipa_fora_id===c)
+);
+
+if(existente){
+await carregarJogos();
+alert("Esta partida já existe nesta fase. Não foi criado outro jogo.");
+return
+}
+
+mostrarMensagem("A criar jogo...");
 
 let r=await clienteSupabase.from("jogos").insert({
 fase_id:fase,
@@ -406,11 +462,32 @@ local:document.getElementById("localJogo").value.trim()||null,
 pontos_casa:0,
 pontos_fora:0,
 estado:"agendado"
-});
+}).select("id").single();
 
-if(r.error)return alert(r.error.message);
-alert("Jogo criado.");
-await carregarDados()
+if(r.error){
+/* Sincroniza a lista, mas nunca repete automaticamente o INSERT */
+try{await carregarJogos()}catch(e){console.error(e)}
+throw Error("O Supabase não confirmou a criação. Actualizei a lista para verificar. Antes de tentar novamente, confirma se o jogo apareceu. Detalhe: "+r.error.message)
+}
+
+await carregarDados();
+
+document.getElementById("dataJogo").value="";
+document.getElementById("horaJogo").value="";
+document.getElementById("localJogo").value="";
+
+mostrarMensagem("Jogo criado com sucesso. ID: "+r.data.id,"sucesso");
+alert("Jogo criado com sucesso. ID: "+r.data.id);
+
+}catch(e){
+console.error("Erro ao criar jogo:",e);
+mostrarMensagem(e.message||"Erro ao criar jogo.","erro");
+alert(e.message||"Erro ao criar jogo.");
+}finally{
+criacaoJogoEmCurso=false;
+btn.disabled=false;
+btn.textContent=textoOriginal
+}
 }
 
 function aplicarFiltrosJogos(){
@@ -454,7 +531,7 @@ function cartaoJogo(j,lista){
 let f=+j.fase_id,div=document.createElement("div");
 div.className="jogo";
 
-let opts=fasesCache.map(x=>`<option value="${x.id}" ${f===+x.id?"selected":""}>${escaparHTML(x.nome)}</option>`).join();
+let opts=fasesCache.map(x=>`<option value="${x.id}" ${f===+x.id?"selected":""}>${escaparHTML(x.nome)}</option>`).join("");
 let casa=nomeEquipaPorId(j.equipa_casa_id),fora=nomeEquipaPorId(j.equipa_fora_id);
 
 div.innerHTML=`<b>${escaparHTML(casa)} (${escaparHTML(obterNomeGrupoEquipa(j.equipa_casa_id))}) × ${escaparHTML(fora)} (${escaparHTML(obterNomeGrupoEquipa(j.equipa_fora_id))})</b><br><span class="estado">${escaparHTML(j.estado)}</span><div class="info">📅 ${escaparHTML(j.data_jogo||"-")} · ${escaparHTML(j.hora_jogo?.slice(0,5)||"-")}<br>📍 ${escaparHTML(j.local||"-")}</div><label>Fase</label><select id="fase-${j.id}">${opts}</select><label>Resultado regulamentar (40 min · 2×20)</label><div class="resultado"><input type="number" min="0" step="1" id="casa-${j.id}" value="${j.pontos_casa??0}"><b>×</b><input type="number" min="0" step="1" id="fora-${j.id}" value="${j.pontos_fora??0}"></div>${f>6?`<div class="campo-eliminatoria"><b>Desempate eliminatório — futsal</b><small>Prolongamento opcional conforme regulamento local (até 2×5 min). Os golos do prolongamento são adicionais.</small><div class="linha"><div><label>Golos ET casa</label><input type="number" min="0" id="etc-${j.id}" value="${j.prolongamento_casa??0}"></div><div><label>Golos ET visitante</label><input type="number" min="0" id="etf-${j.id}" value="${j.prolongamento_fora??0}"></div></div><small>Se continuar empatado, regista os penáltis. Penáltis não entram no resultado de golos.</small><div class="linha"><div><label>Penáltis casa</label><input type="number" min="0" id="pc-${j.id}" value="${j.penaltis_casa??""}"></div><div><label>Penáltis visitante</label><input type="number" min="0" id="pf-${j.id}" value="${j.penaltis_fora??""}"></div></div><div class="info">Vencedor actualmente: <b>${escaparHTML(j.vencedor_id?nomeEquipaPorId(j.vencedor_id):"Ainda não confirmado")}</b></div></div>`:""}<label>Estado</label><select id="estado-${j.id}"><option value="agendado" ${j.estado==="agendado"?"selected":""}>Agendado</option><option value="em_andamento" ${j.estado==="em_andamento"?"selected":""}>Em andamento</option><option value="terminado" ${j.estado==="terminado"?"selected":""}>Terminado</option></select><label>MVP (opcional)</label><input id="mvp-${j.id}" maxlength="100" value="${escaparHTML(j.mvp_nome||"")}" placeholder="Nome do MVP"><button class="btn-azul" onclick="guardarMVP(${+j.id})">Guardar MVP</button><button class="btn-verde" onclick="guardarResultado(${+j.id})">Guardar resultado</button><button class="btn-vermelho" onclick="apagarJogo(${+j.id})">Apagar jogo</button>`;
@@ -608,7 +685,7 @@ html+=`<div class="classificacao-equipa"><div class="posicao ${i<2?"posicao-apur
 if(closed){
 html+=`<div class="info">Apurados registados: ${escaparHTML(nomeEquipaPorId(ap.primeiro_apurado_id))} e ${escaparHTML(nomeEquipaPorId(ap.segundo_apurado_id))}</div>`
 }else{
-html+=`<label>Modo</label><select id="modo-${g}" onchange="alternarModoManual('${g}')"><option value="automatico">Automático</option><option value="manual">Manual</option></select><div id="manual-${g}" class="campo-manual"><label>1º apurado</label><select id="p1-${g}"><option value="">Escolher</option>${arr.map(e=>`<option value="${e.id}">${escaparHTML(e.nome)}</option>`).join()}</select><label>2º apurado</label><select id="p2-${g}"><option value="">Escolher</option>${arr.map(e=>`<option value="${e.id}">${escaparHTML(e.nome)}</option>`).join()}</select></div><button class="btn-verde" ${arr.length<2||tie?"disabled":""} onclick="fecharGrupo('${g}','automatico')">Fechar automático</button><button class="btn-azul" onclick="fecharGrupo('${g}','manual')">Fechar manual</button>`
+html+=`<label>Modo</label><select id="modo-${g}" onchange="alternarModoManual('${g}')"><option value="automatico">Automático</option><option value="manual">Manual</option></select><div id="manual-${g}" class="campo-manual"><label>1º apurado</label><select id="p1-${g}"><option value="">Escolher</option>${arr.map(e=>`<option value="${e.id}">${escaparHTML(e.nome)}</option>`).join("")}</select><label>2º apurado</label><select id="p2-${g}"><option value="">Escolher</option>${arr.map(e=>`<option value="${e.id}">${escaparHTML(e.nome)}</option>`).join("")}</select></div><button class="btn-verde" ${arr.length<2||tie?"disabled":""} onclick="fecharGrupo('${g}','automatico')">Fechar automático</button><button class="btn-azul" onclick="fecharGrupo('${g}','manual')">Fechar manual</button>`
 }
 
 d.innerHTML=html;
