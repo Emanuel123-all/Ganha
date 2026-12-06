@@ -394,8 +394,6 @@
       margin-top: 12px;
     }
 
-    /* NOVO: PERCURSO ELIMINATÓRIO */
-
     .percurso-card {
       border: 1px solid rgba(96, 165, 250, 0.22);
       background: rgba(15, 23, 42, 0.78);
@@ -431,6 +429,7 @@
       color: #bfdbfe;
       font-size: 13px;
       margin-top: 5px;
+      line-height: 1.6;
     }
 
     .percurso-status {
@@ -688,7 +687,6 @@
         </div>
       </div>
 
-      <!-- NOVO BLOCO: PROGRESSÃO DAS ELIMINATÓRIAS -->
       <div class="card">
         <h2>🛣️ Percurso até à final</h2>
         <p class="descricao">
@@ -778,8 +776,6 @@
     let filtroProximos = "todos";
     let filtroResultados = "todos";
 
-    // NAVEGAÇÃO
-
     function abrirPagina(nomePagina) {
       document.querySelectorAll(".pagina").forEach(pagina => {
         pagina.classList.remove("active");
@@ -806,8 +802,6 @@
       });
     });
 
-    // FILTROS
-
     function configurarFiltros(containerId, tipo) {
       const container = document.getElementById(containerId);
 
@@ -832,8 +826,6 @@
 
     configurarFiltros("filtros-proximos", "proximos");
     configurarFiltros("filtros-resultados", "resultados");
-
-    // AUXILIARES
 
     function mostrarErro(mensagem) {
       console.error("Interclasse:", mensagem);
@@ -954,8 +946,6 @@
       };
     }
 
-    // CLASSIFICAÇÃO
-
     function ordenarGrupo(equipas) {
       return [...equipas].sort((a, b) => {
         if (b.pontos !== a.pontos) return b.pontos - a.pontos;
@@ -967,8 +957,6 @@
         return a.nome.localeCompare(b.nome, "pt");
       });
     }
-
-    // APURAMENTO OFICIAL
 
     function criarMapaApuramento(apuramento) {
       const mapa = new Map();
@@ -1180,7 +1168,7 @@
       });
     }
 
-    // NOVO: PERCURSO E VENCEDORES DAS FASES ELIMINATÓRIAS
+    // CONFIRMAÇÃO DO VENCEDOR
 
     function jogoTemVencedorConfirmado(jogo) {
       if (String(jogo.estado || "").toLowerCase() !== "terminado") {
@@ -1199,7 +1187,6 @@
       const casaID = normalizarID(jogo.equipa_casa_id);
       const foraID = normalizarID(jogo.equipa_fora_id);
 
-      // O vencedor registado deve ser uma das duas equipas do jogo.
       return vencedorID === casaID || vencedorID === foraID;
     }
 
@@ -1207,6 +1194,45 @@
       if (!jogoTemVencedorConfirmado(jogo)) return null;
 
       return encontrarEquipa(equipas, jogo.vencedor_id);
+    }
+
+    // NOVO: FORMATA RESULTADO COM PROLONGAMENTO E PENÁLTIS
+
+    function campoTemValor(valor) {
+      return valor !== null &&
+        valor !== undefined &&
+        String(valor).trim() !== "";
+    }
+
+    function formatarResultadoCompleto(jogo) {
+      const resultadoNormal =
+        `${numero(jogo.pontos_casa)} - ${numero(jogo.pontos_fora)}`;
+
+      const partes = [resultadoNormal];
+
+      const temProlongamento =
+        campoTemValor(jogo.prolongamento_casa) ||
+        campoTemValor(jogo.prolongamento_fora);
+
+      if (temProlongamento) {
+        partes.push(
+          `Prolongamento: ${numero(jogo.prolongamento_casa)} - ` +
+          `${numero(jogo.prolongamento_fora)}`
+        );
+      }
+
+      const temPenaltis =
+        campoTemValor(jogo.penaltis_casa) ||
+        campoTemValor(jogo.penaltis_fora);
+
+      if (temPenaltis) {
+        partes.push(
+          `Penáltis: ${numero(jogo.penaltis_casa)} - ` +
+          `${numero(jogo.penaltis_fora)}`
+        );
+      }
+
+      return partes.join(" | ");
     }
 
     function renderizarPercursoEliminatorio(jogos, equipas, fases) {
@@ -1297,7 +1323,7 @@
           const terminado = String(jogo.estado || "").toLowerCase() === "terminado";
 
           const resultado = terminado
-            ? `${numero(jogo.pontos_casa)} - ${numero(jogo.pontos_fora)}`
+            ? formatarResultadoCompleto(jogo)
             : "Resultado por registar";
 
           let mensagemStatus = "Jogo ainda não terminado";
@@ -1317,7 +1343,9 @@
             <div class="percurso-equipas">
               ${escaparHTML(nomeCasa)} <span>vs</span> ${escaparHTML(nomeFora)}
             </div>
-            <div class="percurso-resultado">${escaparHTML(resultado)}</div>
+            <div class="percurso-resultado">
+              ${escaparHTML(resultado)}
+            </div>
             <span class="percurso-status ${vencedor ? "confirmado" : ""}">
               ${escaparHTML(mensagemStatus)}
             </span>
@@ -1329,8 +1357,6 @@
         elementoPercurso.appendChild(faseCard);
       });
     }
-
-    // AGRUPAR JOGOS
 
     function agruparJogos(jogos, fases, equipas) {
       const grupos = new Map();
@@ -1352,8 +1378,6 @@
       return [...grupos.values()];
     }
 
-    // RENDER JOGO
-
     function renderizarJogo(jogo, equipas) {
       const equipaCasa = encontrarEquipa(equipas, jogo.equipa_casa_id);
       const equipaFora = encontrarEquipa(equipas, jogo.equipa_fora_id);
@@ -1365,7 +1389,7 @@
       const emAndamento = String(jogo.estado || "").toLowerCase() === "em_andamento";
 
       const resultado = terminado
-        ? `${numero(jogo.pontos_casa)} - ${numero(jogo.pontos_fora)}`
+        ? formatarResultadoCompleto(jogo)
         : "vs";
 
       const data = jogo.data_jogo ? formatarData(jogo.data_jogo) : "";
@@ -1390,7 +1414,6 @@
         ? `<div class="mvp-publico">🏅 MVP — ${escaparHTML(nomeMVP)}</div>`
         : "";
 
-      // Mostrar o vencedor apenas em eliminatórias e quando confirmado.
       const faseID = normalizarID(jogo.fase_id);
       const eliminatoria = [
         normalizarID(FASE_QUARTOS_ID),
@@ -1403,7 +1426,7 @@
         : null;
 
       const blocoVencedor = vencedor
-        ? `<div class="mvp-publico">✅ Apurado: ${escaparHTML(vencedor.nome)}</div>`
+        ? `<div class="mvp-publico">🏆 Vencedor: ${escaparHTML(vencedor.nome)} — apurado para a fase seguinte</div>`
         : "";
 
       const div = document.createElement("div");
@@ -1430,7 +1453,7 @@
           ${blocoMVP}
         </div>
 
-        <div class="resultado">${resultado}</div>
+        <div class="resultado">${escaparHTML(resultado)}</div>
 
         <div>
           <span class="estado ${classeEstado}">
@@ -1441,8 +1464,6 @@
 
       return div;
     }
-
-    // RENDER LISTAS
 
     function renderizarListaJogos(jogos, fases, equipas, destino) {
       destino.innerHTML = "";
@@ -1537,8 +1558,6 @@
       );
     }
 
-    // CONSULTAS SUPABASE
-
     async function consultarTabela(tabela, consulta) {
       const { data, error } = await consulta;
 
@@ -1568,8 +1587,6 @@
 
       return data || [];
     }
-
-    // CARREGAMENTO
 
     async function carregarTudo() {
       if (atualizacaoEmCurso) return;
@@ -1624,10 +1641,7 @@
 
         renderizarClassificacao(equipas, classificacao, apuramento);
         renderizarApuramento(apuramento, equipas);
-
-        // NOVO: atualizar o percurso em cada carregamento.
         renderizarPercursoEliminatorio(jogos, equipas, fases);
-
         renderizarJogosAtuais();
         renderizarResultadosAtuais();
 
@@ -1642,8 +1656,6 @@
         atualizacaoEmCurso = false;
       }
     }
-
-    // INICIALIZAÇÃO
 
     function iniciarInterclasse() {
       if (
